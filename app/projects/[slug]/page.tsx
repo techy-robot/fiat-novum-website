@@ -1,11 +1,13 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createReader } from '@keystatic/core/reader';
-import keystaticConfig from '@/keystatic.config'; 
+import keystaticConfig from '@/keystatic.config';
 // Client Wrapper
-import ProjectPostLayout from '@/components/Pages/PagesProjectPostLayout'; 
+import ProjectPostLayout from '@/components/Pages/PagesProjectPostLayout';
 // Use the React Server Component version of MDXRemote
-import { MDXRemote } from 'next-mdx-remote/rsc'; 
+import { MDXRemote } from 'next-mdx-remote/rsc';
+// Components
+import { KofiOverlay } from '@/components/Kofi/KofiOverlay';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -26,7 +28,7 @@ export async function generateStaticParams() {
 // Generate SEO Metadata Dynamically
 export async function generateMetadata({ params }: RouteParams): Promise<Metadata> {
   const { slug } = await params;
-  
+
   const project = await reader.collections.projects.read(slug);
 
   if (!project) return { title: "Project Not Found" };
@@ -81,11 +83,11 @@ export default async function ProjectPostPage({ params }: RouteParams) {
   const project = await reader.collections.projects.read(slug);
 
   if (!project) {
-    notFound(); 
+    notFound();
   }
 
   // Extract the raw MDX content string
-  const mdxContentStr = await project.content(); 
+  const mdxContentStr = await project.content();
 
   const tagSlugs = project.tags || [];
   const allTags = await reader.collections.tags.all();
@@ -130,7 +132,7 @@ export default async function ProjectPostPage({ params }: RouteParams) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <ProjectPostLayout 
+      <ProjectPostLayout
         title={project.title}
         coolnessFactor={project.coolnessFactor ?? undefined}
         coverImage={project.cover ?? undefined}
@@ -141,6 +143,7 @@ export default async function ProjectPostPage({ params }: RouteParams) {
           <MDXRemote source={mdxContentStr} />
         }
       />
+      <KofiOverlay />
     </section>
   );
 }

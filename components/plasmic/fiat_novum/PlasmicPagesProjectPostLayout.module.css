@@ -47,3 +47,7 @@
 .h1 {
   font-size: clamp(2rem, 6vw, 3rem);
 }
+.koFiCallout:global(.__wab_instance) {
+  max-width: 100%;
+  object-fit: cover;
+}

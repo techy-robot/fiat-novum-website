@@ -584,6 +584,24 @@
           "name": "Breadcrumbs",
           "displayName": "Breadcrumbs",
           "componentImportPath": "@/components/UI/Breadcrumbs"
+        },
+        {
+          "id": "_VtkSmCuyAwz",
+          "name": "KofiCallout",
+          "displayName": "KofiCallout",
+          "componentImportPath": "./components/Kofi/KofiCallout"
+        },
+        {
+          "id": "-9mnKjgTA9Nb",
+          "name": "KofiOverlay",
+          "displayName": "KofiOverlay",
+          "componentImportPath": "./components/Kofi/KofiWidget"
+        },
+        {
+          "id": "sgvalmF7uqzv",
+          "name": "Callout",
+          "displayName": "Callout",
+          "componentImportPath": "./components/ContentComponents/Callout"
         }
       ],
       "customFunctions": []
