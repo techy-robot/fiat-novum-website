@@ -5,6 +5,7 @@ import StarGlowSurface from "@/components/Stars/StarGlowSurface";
 import StarLink from "@/components/Stars/StarLink";
 import TwinklingStar from "@/components/Stars/TwinklingStar";
 import Breadcrumbs from "@/components/UI/Breadcrumbs";
+import Callout from "@/components/ContentComponents/Callout";
 
 export const PLASMIC = initPlasmicLoader({
   projects: [
@@ -18,7 +19,7 @@ export const PLASMIC = initPlasmicLoader({
       appDir: false,
     }
   },
-  
+
   // By default Plasmic will use the last published version of your project.
   // For development, you can set preview to true, which will use the unpublished
   // project, allowing you to see your designs without publishing.  Please
@@ -140,6 +141,21 @@ PLASMIC.registerComponent(Breadcrumbs, {
       defaultValue: "",
       description: "Custom label for the current page. If left blank, falls back to the formatted path segment."
     },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(Callout, {
+  name: 'Callout',
+  displayName: 'Callout',
+  section: 'Content',
+  importPath: './components/ContentComponents/Callout',
+  isDefaultExport: true,
+  props: {
+    title: { type: 'string', displayName: 'Title', defaultValue: 'Callout Title' },
+    description: { type: 'string', displayName: 'Description', defaultValue: 'Callout description or body content.' },
+    actionSlot: { type: 'slot', displayName: 'Action Slot' },
+    children: { type: 'slot', displayName: 'Children' },
   },
   styleSections: true,
 });
