@@ -11,11 +11,13 @@
 // Plasmic Project: 77YCnrwhevb2XmBSeMeRKC
 // Component: dDACK3Z9VKbB
 
+"use client";
+
 import * as React from "react";
 
 import Head from "next/head";
 import Link, { LinkProps } from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 import {
   Flex as Flex__,
@@ -57,7 +59,7 @@ import {
   DataCtxReader as DataCtxReader__,
   useDataEnv,
   useGlobalActions
-} from "@plasmicapp/react-web/lib/host";
+} from "@plasmicapp/host";
 
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/styleTokensProvider
@@ -81,6 +83,7 @@ export const PlasmicPageSupportCustomFooter__ArgProps =
 
 export type PlasmicPageSupportCustomFooter__OverridesType = {
   root?: Flex__<"div">;
+  freeBox?: Flex__<"div">;
   copyright2026AsherEdwards?: Flex__<"div">;
 };
 
@@ -145,22 +148,29 @@ function PlasmicPageSupportCustomFooter__RenderFunc(props: {
       )}
     >
       <div
-        data-plasmic-name={"copyright2026AsherEdwards"}
-        data-plasmic-override={overrides.copyright2026AsherEdwards}
-        className={classNames(
-          "all",
-          "__wab_text",
-          sty.copyright2026AsherEdwards
-        )}
+        data-plasmic-name={"freeBox"}
+        data-plasmic-override={overrides.freeBox}
+        className={classNames("all", sty.freeBox)}
       >
-        {"Copyright 2026 Asher Edwards"}
+        <div
+          data-plasmic-name={"copyright2026AsherEdwards"}
+          data-plasmic-override={overrides.copyright2026AsherEdwards}
+          className={classNames(
+            "all",
+            "__wab_text",
+            sty.copyright2026AsherEdwards
+          )}
+        >
+          {"Copyright 2026 Asher Edwards"}
+        </div>
       </div>
     </div>
   ) as React.ReactElement | null;
 }
 
 const PlasmicDescendants = {
-  root: ["root", "copyright2026AsherEdwards"],
+  root: ["root", "freeBox", "copyright2026AsherEdwards"],
+  freeBox: ["freeBox", "copyright2026AsherEdwards"],
   copyright2026AsherEdwards: ["copyright2026AsherEdwards"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
@@ -168,6 +178,7 @@ type DescendantsType<T extends NodeNameType> =
   (typeof PlasmicDescendants)[T][number];
 type NodeDefaultElementType = {
   root: "div";
+  freeBox: "div";
   copyright2026AsherEdwards: "div";
 };
 
@@ -233,6 +244,7 @@ export const PlasmicPageSupportCustomFooter = Object.assign(
   makeNodeComponent("root"),
   {
     // Helper components rendering sub-elements
+    freeBox: makeNodeComponent("freeBox"),
     copyright2026AsherEdwards: makeNodeComponent("copyright2026AsherEdwards"),
 
     // Metadata about props expected for PlasmicPageSupportCustomFooter

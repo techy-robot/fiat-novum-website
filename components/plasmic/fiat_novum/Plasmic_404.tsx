@@ -11,11 +11,13 @@
 // Plasmic Project: 77YCnrwhevb2XmBSeMeRKC
 // Component: f7_eeq1__cMs
 
+"use client";
+
 import * as React from "react";
 
 import Head from "next/head";
 import Link, { LinkProps } from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 import {
   Flex as Flex__,
@@ -57,17 +59,33 @@ import {
   DataCtxReader as DataCtxReader__,
   useDataEnv,
   useGlobalActions
-} from "@plasmicapp/react-web/lib/host";
+} from "@plasmicapp/host";
 
-import CustomHeader from "../../CustomHeader"; // plasmic-import: lVLsklxwqNh2/component
-import CustomFooter from "../../CustomFooter"; // plasmic-import: dDACK3Z9VKbB/component
+import { generateDynamicMetadata, PageCtx } from "./Plasmic_404Server"; // plasmic-import: f7_eeq1__cMs/rscServer
+
+import PageSupportCustomHeader from "../../PageSupport/PageSupportCustomHeader"; // plasmic-import: lVLsklxwqNh2/component
+import PageSupportCustomFooter from "../../PageSupport/PageSupportCustomFooter"; // plasmic-import: dDACK3Z9VKbB/component
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/styleTokensProvider
 
 import "@plasmicapp/react-web/lib/plasmic.css";
 
-import projectcss from "./plasmic.module.css"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/projectcss
 import sty from "./Plasmic_404.module.css"; // plasmic-import: f7_eeq1__cMs/css
+
+const emptyProxy: any = new Proxy(() => "", {
+  get(_, prop) {
+    return prop === Symbol.toPrimitive ? () => "" : emptyProxy;
+  }
+});
+
+function wrapQueriesWithLoadingProxy($q: any): any {
+  return new Proxy($q, {
+    get(target, queryName) {
+      const query = target[queryName];
+      return !query || query.isLoading || !query.data ? emptyProxy : query;
+    }
+  });
+}
 
 createPlasmicElementProxy;
 
@@ -82,15 +100,13 @@ export const Plasmic_404__ArgProps = new Array<ArgPropType>();
 
 export type Plasmic_404__OverridesType = {
   root?: Flex__<"div">;
-  customHeader?: Flex__<typeof CustomHeader>;
+  pageSupportCustomHeader?: Flex__<typeof PageSupportCustomHeader>;
   text?: Flex__<"div">;
   back?: Flex__<"a"> & Partial<LinkProps>;
-  customFooter?: Flex__<typeof CustomFooter>;
+  pageSupportCustomFooter?: Flex__<typeof PageSupportCustomFooter>;
 };
 
-export interface Default_404Props {
-  className?: string;
-}
+export interface Default_404Props {}
 
 const $$ = {};
 
@@ -131,80 +147,109 @@ function Plasmic_404__RenderFunc(props: {
   const refsRef = React.useRef({});
   const $refs = refsRef.current;
 
+  const pageMetadata = generateDynamicMetadata(
+    wrapQueriesWithLoadingProxy({}),
+    $ctx as PageCtx
+  );
+
   const styleTokensClassNames = _useStyleTokens();
 
   return (
-    <div
-      data-plasmic-name={"root"}
-      data-plasmic-override={overrides.root}
-      data-plasmic-root={true}
-      data-plasmic-for-node={forNode}
-      className={classNames(
-        projectcss.all,
-        projectcss.root_reset,
-        projectcss.plasmic_default_styles,
-        projectcss.plasmic_mixins,
-        styleTokensClassNames,
-        sty.root
-      )}
-    >
-      <CustomHeader
-        data-plasmic-name={"customHeader"}
-        data-plasmic-override={overrides.customHeader}
-        className={classNames("__wab_instance", sty.customHeader)}
-      />
+    <React.Fragment>
+      <Head></Head>
 
-      <div
-        data-plasmic-name={"text"}
-        data-plasmic-override={overrides.text}
-        className={classNames(projectcss.all, projectcss.__wab_text, sty.text)}
-      >
-        {
-          "404\nUh oh, looks like you ran into some wild unicyclers!\nWe couldn't find what you were looking for"
+      <style>{`
+        body {
+          margin: 0;
         }
+      `}</style>
+
+      <div className={"plasmic_page_wrapper"}>
+        <div
+          data-plasmic-name={"root"}
+          data-plasmic-override={overrides.root}
+          data-plasmic-root={true}
+          data-plasmic-for-node={forNode}
+          className={classNames(
+            "all",
+            "root_reset_77YCnrwhevb2XmBSeMeRKC",
+            "plasmic_default_styles",
+            "plasmic_mixins",
+            styleTokensClassNames,
+            sty.root
+          )}
+        >
+          <PageSupportCustomHeader
+            data-plasmic-name={"pageSupportCustomHeader"}
+            data-plasmic-override={overrides.pageSupportCustomHeader}
+            className={classNames(
+              "__wab_instance",
+              sty.pageSupportCustomHeader
+            )}
+          />
+
+          <div
+            data-plasmic-name={"text"}
+            data-plasmic-override={overrides.text}
+            className={classNames("all", "__wab_text", sty.text)}
+          >
+            {
+              "404\nUh oh, looks like you ran into some wild unicyclers!\nWe couldn't find what you were looking for"
+            }
+          </div>
+          <PlasmicLink__
+            data-plasmic-name={"back"}
+            data-plasmic-override={overrides.back}
+            className={classNames(
+              "all",
+              "a",
+              "a__77YCn",
+              "__wab_text",
+              sty.back
+            )}
+            component={Link}
+            href={`/`}
+            legacyBehavior={false}
+            platform={"nextjs"}
+          >
+            {"\u21a9Back"}
+          </PlasmicLink__>
+          <PageSupportCustomFooter
+            data-plasmic-name={"pageSupportCustomFooter"}
+            data-plasmic-override={overrides.pageSupportCustomFooter}
+            className={classNames(
+              "__wab_instance",
+              sty.pageSupportCustomFooter
+            )}
+          />
+        </div>
       </div>
-      <PlasmicLink__
-        data-plasmic-name={"back"}
-        data-plasmic-override={overrides.back}
-        className={classNames(
-          projectcss.all,
-          projectcss.a,
-          projectcss.a__77YCn,
-          projectcss.__wab_text,
-          sty.back
-        )}
-        component={Link}
-        href={`/`}
-        legacyBehavior={false}
-        platform={"nextjs"}
-      >
-        {"\u21a9Back"}
-      </PlasmicLink__>
-      <CustomFooter
-        data-plasmic-name={"customFooter"}
-        data-plasmic-override={overrides.customFooter}
-        className={classNames("__wab_instance", sty.customFooter)}
-      />
-    </div>
+    </React.Fragment>
   ) as React.ReactElement | null;
 }
 
 const PlasmicDescendants = {
-  root: ["root", "customHeader", "text", "back", "customFooter"],
-  customHeader: ["customHeader"],
+  root: [
+    "root",
+    "pageSupportCustomHeader",
+    "text",
+    "back",
+    "pageSupportCustomFooter"
+  ],
+  pageSupportCustomHeader: ["pageSupportCustomHeader"],
   text: ["text"],
   back: ["back"],
-  customFooter: ["customFooter"]
+  pageSupportCustomFooter: ["pageSupportCustomFooter"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
   (typeof PlasmicDescendants)[T][number];
 type NodeDefaultElementType = {
   root: "div";
-  customHeader: typeof CustomHeader;
+  pageSupportCustomHeader: typeof PageSupportCustomHeader;
   text: "div";
   back: "a";
-  customFooter: typeof CustomFooter;
+  pageSupportCustomFooter: typeof PageSupportCustomFooter;
 };
 
 type ReservedPropsType = "variants" | "args" | "overrides";
@@ -269,14 +314,21 @@ export const Plasmic_404 = Object.assign(
   makeNodeComponent("root"),
   {
     // Helper components rendering sub-elements
-    customHeader: makeNodeComponent("customHeader"),
+    pageSupportCustomHeader: makeNodeComponent("pageSupportCustomHeader"),
     text: makeNodeComponent("text"),
     back: makeNodeComponent("back"),
-    customFooter: makeNodeComponent("customFooter"),
+    pageSupportCustomFooter: makeNodeComponent("pageSupportCustomFooter"),
 
     // Metadata about props expected for Plasmic_404
     internalVariantProps: Plasmic_404__VariantProps,
-    internalArgProps: Plasmic_404__ArgProps
+    internalArgProps: Plasmic_404__ArgProps,
+
+    pageMetadata: generateDynamicMetadata(wrapQueriesWithLoadingProxy({}), {
+      pageRoute: "/404",
+      pagePath: "/404",
+      params: {},
+      query: {}
+    })
   }
 );
 

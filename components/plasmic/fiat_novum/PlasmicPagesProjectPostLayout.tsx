@@ -11,11 +11,13 @@
 // Plasmic Project: 77YCnrwhevb2XmBSeMeRKC
 // Component: Mj-04DmSzVe7
 
+"use client";
+
 import * as React from "react";
 
 import Head from "next/head";
 import Link, { LinkProps } from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 import {
   Flex as Flex__,
@@ -57,10 +59,11 @@ import {
   DataCtxReader as DataCtxReader__,
   useDataEnv,
   useGlobalActions
-} from "@plasmicapp/react-web/lib/host";
+} from "@plasmicapp/host";
 
 import PageSupportCustomHeader from "../../PageSupport/PageSupportCustomHeader"; // plasmic-import: lVLsklxwqNh2/component
 import Breadcrumbs from "@/components/UI/Breadcrumbs"; // plasmic-import: QM8Fl9mappeA/codeComponent
+import { KofiCallout } from "../../Kofi/KofiCallout"; // plasmic-import: _VtkSmCuyAwz/codeComponent
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/styleTokensProvider
 
@@ -97,6 +100,7 @@ export type PlasmicPagesProjectPostLayout__OverridesType = {
   freeBox?: Flex__<"div">;
   img?: Flex__<typeof PlasmicImg__>;
   h1?: Flex__<"h1">;
+  koFiCallout?: Flex__<typeof KofiCallout>;
 };
 
 export interface DefaultPagesProjectPostLayoutProps {
@@ -234,6 +238,16 @@ function PlasmicPagesProjectPostLayout__RenderFunc(props: {
           defaultContents: null,
           value: args.contentSlot
         })}
+        <KofiCallout
+          data-plasmic-name={"koFiCallout"}
+          data-plasmic-override={overrides.koFiCallout}
+          buttonText={"Support My Projects"}
+          className={classNames("__wab_instance", sty.koFiCallout)}
+          description={
+            "Support independent engineering projects, prototypes, and open-source writeups."
+          }
+          title={"Enjoyed this article?"}
+        />
       </div>
     </div>
   ) as React.ReactElement | null;
@@ -246,13 +260,15 @@ const PlasmicDescendants = {
     "breadcrumbs",
     "freeBox",
     "img",
-    "h1"
+    "h1",
+    "koFiCallout"
   ],
   pageSupportCustomHeader: ["pageSupportCustomHeader"],
   breadcrumbs: ["breadcrumbs"],
-  freeBox: ["freeBox", "img", "h1"],
+  freeBox: ["freeBox", "img", "h1", "koFiCallout"],
   img: ["img"],
-  h1: ["h1"]
+  h1: ["h1"],
+  koFiCallout: ["koFiCallout"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -264,6 +280,7 @@ type NodeDefaultElementType = {
   freeBox: "div";
   img: typeof PlasmicImg__;
   h1: "h1";
+  koFiCallout: typeof KofiCallout;
 };
 
 type ReservedPropsType = "variants" | "args" | "overrides";
@@ -333,6 +350,7 @@ export const PlasmicPagesProjectPostLayout = Object.assign(
     freeBox: makeNodeComponent("freeBox"),
     img: makeNodeComponent("img"),
     h1: makeNodeComponent("h1"),
+    koFiCallout: makeNodeComponent("koFiCallout"),
 
     // Metadata about props expected for PlasmicPagesProjectPostLayout
     internalVariantProps: PlasmicPagesProjectPostLayout__VariantProps,

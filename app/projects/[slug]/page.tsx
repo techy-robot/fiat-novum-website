@@ -1,11 +1,15 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createReader } from '@keystatic/core/reader';
-import keystaticConfig from '@/keystatic.config'; 
+import keystaticConfig from '@/keystatic.config';
 // Client Wrapper
-import ProjectPostLayout from '@/components/Pages/PagesProjectPostLayout'; 
+import ProjectPostLayout from '@/components/Pages/PagesProjectPostLayout';
 // Use the React Server Component version of MDXRemote
-import { MDXRemote } from 'next-mdx-remote/rsc'; 
+import { MDXRemote } from 'next-mdx-remote/rsc';
+// Components
+import { KofiOverlay } from '@/components/Kofi/KofiOverlay';
+import UiButton from '@/components/UI/UiButton';
+import DynamicIcon from '@/components/UI/DynamicIcon';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -26,7 +30,7 @@ export async function generateStaticParams() {
 // Generate SEO Metadata Dynamically
 export async function generateMetadata({ params }: RouteParams): Promise<Metadata> {
   const { slug } = await params;
-  
+
   const project = await reader.collections.projects.read(slug);
 
   if (!project) return { title: "Project Not Found" };
@@ -81,11 +85,11 @@ export default async function ProjectPostPage({ params }: RouteParams) {
   const project = await reader.collections.projects.read(slug);
 
   if (!project) {
-    notFound(); 
+    notFound();
   }
 
   // Extract the raw MDX content string
-  const mdxContentStr = await project.content(); 
+  const mdxContentStr = await project.content();
 
   const tagSlugs = project.tags || [];
   const allTags = await reader.collections.tags.all();
@@ -130,17 +134,70 @@ export default async function ProjectPostPage({ params }: RouteParams) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <ProjectPostLayout 
+      <ProjectPostLayout
         title={project.title}
         coolnessFactor={project.coolnessFactor ?? undefined}
         coverImage={project.cover ?? undefined}
         coverAlignment={project.coverAlignment ?? undefined}
-        tags={resolvedTags}
-        skills={resolvedSkills}
         contentSlot={
-          <MDXRemote source={mdxContentStr} />
+          <article
+            className="plasmic_default_styles root_reset_77YCnrwhevb2XmBSeMeRKC root_reset_77YCnrwhevb2XmBSeMeRKC_tags"
+            style={{
+              overflowWrap: "break-word",
+              maxWidth: "100%",
+              minWidth: 0,
+            }}
+          >
+            {(resolvedTags.length > 0 || resolvedSkills.length > 0) && (
+              <div className="post-metadata-block">
+                {resolvedTags.length > 0 && (
+                  <div className="tags-container">
+                    <span className="metadata-label">Tags:</span>
+                    <div className="metadata-list">
+                      {resolvedTags.map((tag) => (
+                        <UiButton
+                          key={tag}
+                          label={tag}
+                          size="small"
+                          outlineStyle={false}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {resolvedSkills.length > 0 && (
+                  <div className="skills-used-container">
+                    <span className="metadata-label">Skills Used:</span>
+                    <div className="metadata-list">
+                      {resolvedSkills.map((skill) => (
+                        <UiButton
+                          key={skill.name}
+                          label={skill.name}
+                          linkTo={skill.link}
+                          iconStart={true}
+                          iconSlot={
+                            <DynamicIcon
+                              iconName={skill.iconName}
+                              size={16}
+                              stroke={1.5}
+                              color="#000000"
+                              style={{ marginRight: "6px" }}
+                            />
+                          }
+                          size="small"
+                          outlineStyle={false}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            <MDXRemote source={mdxContentStr} />
+          </article>
         }
       />
+      <KofiOverlay />
     </section>
   );
 }

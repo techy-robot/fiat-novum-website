@@ -56,7 +56,16 @@ export default async function SkillPage({ params }: RouteParams) {
     <BlogPostLayout 
       title={skill.name}
       contentSlot={
-        <MDXRemote source={descriptionStr} />
+        <article
+          className="plasmic_default_styles root_reset_77YCnrwhevb2XmBSeMeRKC root_reset_77YCnrwhevb2XmBSeMeRKC_tags"
+          style={{
+            overflowWrap: "break-word",
+            maxWidth: "100%",
+            minWidth: 0,
+          }}
+        >
+          <MDXRemote source={descriptionStr} />
+        </article>
       } 
     />
   );

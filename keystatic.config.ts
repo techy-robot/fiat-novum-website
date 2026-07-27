@@ -2,6 +2,17 @@
 
 // keystatic.config.ts
 import { config, fields, collection, singleton } from '@keystatic/core';
+import { wrapper } from '@keystatic/core/content-components';
+
+const componentBlocks = {
+  callout: wrapper({
+    label: 'Callout',
+    schema: {
+      title: fields.text({ label: 'Title', defaultValue: 'Callout Title' }),
+      description: fields.text({ label: 'Description', multiline: true }),
+    },
+  })
+};
 
 export default config({
 
@@ -48,6 +59,7 @@ export default config({
         summary: fields.text({ label: 'Summary', validation: { isRequired: true } }),
         content: fields.mdx({ 
           label: 'Content',
+          components: componentBlocks,
           options: {
             image: {
               directory: 'public/images/blog/mdx', 
@@ -105,6 +117,7 @@ export default config({
         summary: fields.text({ label: 'Summary', validation: { isRequired: true } }),
         content: fields.mdx({ 
           label: 'Content',
+          components: componentBlocks,
           options: {
             image: {
               directory: 'public/images/projects/mdx', 
@@ -173,6 +186,7 @@ export default config({
         }),
         content: fields.mdx({
           label: 'Content',
+          components: componentBlocks,
           options: {
             image: {
               directory: 'public/images/about/mdx',

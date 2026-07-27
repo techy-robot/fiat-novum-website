@@ -18,7 +18,6 @@
   border: 5px solid var(--token-W1ScpvjFaWi_);
 }
 .root:hover:hover {
-  color: var(--token-FNlGonEzr_jx);
   border-color: var(--token-FNlGonEzr_jx);
 }
 .img {
@@ -41,7 +40,16 @@
   max-width: 100%;
   font-size: 2rem;
   text-align: center;
+  transition-property: all;
+  transition-duration: 0.3s;
+  transition-timing-function: ease-in-out;
   min-width: 0;
+  -webkit-transition-property: all;
+  -webkit-transition-timing-function: ease-in-out;
+  -webkit-transition-duration: 0.3s;
+}
+.root:hover .h1 {
+  color: var(--token-FNlGonEzr_jx);
 }
 .text__vPsA4 {
   position: relative;

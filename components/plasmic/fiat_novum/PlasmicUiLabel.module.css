@@ -24,10 +24,10 @@
   display: none;
 }
 .textrequirementIndicator_optional {
-  color: var(--token-NvPAOZEg5ALI);
+  color: #6b7280;
   display: block;
 }
 .textrequirementIndicator_required {
-  color: var(--token-jjwAceg_-Ne1);
+  color: #dc2626;
   display: block;
 }

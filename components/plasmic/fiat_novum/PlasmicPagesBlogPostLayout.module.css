@@ -27,6 +27,8 @@
   justify-content: flex-start;
   align-items: center;
   min-width: 0px;
+  background: var(--token-OTSA-Q13NP_q);
+  border-radius: 16px;
   padding: 5vh 8px 8px;
 }
 .img {
@@ -45,4 +47,8 @@
 }
 .h1 {
   font-size: clamp(2rem, 6vw, 3rem);
+}
+.koFiCallout:global(.__wab_instance) {
+  max-width: 100%;
+  object-fit: cover;
 }

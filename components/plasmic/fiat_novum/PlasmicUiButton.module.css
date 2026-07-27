@@ -54,7 +54,7 @@
   left: 0px;
   bottom: 0px;
   right: 0px;
-  background: var(--token-1d2P_8DqUq4R);
+  background: #dcfce7;
   border-radius: var(--token-D4rW6OTuoU8G);
 }
 .border {
@@ -80,7 +80,7 @@
   background: none;
 }
 .root[data-disabled] .interactionEffect {
-  background: var(--token-XuhZNhymc_3T);
+  background: #ffffff40;
 }
 .root[data-pressed] .interactionEffect {
   background: none;

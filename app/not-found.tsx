@@ -1,11 +1,12 @@
-// app/not-found.tsx
-import { Metadata } from 'next';
-import NotFoundClient from './NotFoundClient'; 
+"use client";
 
-export const metadata: Metadata = {
-  title: '404 - Page Not Found',
-};
+import * as React from "react";
+import Plasmic_404 from "@/components/plasmic/fiat_novum/Plasmic_404";
+
+export function Client_404(props: React.ComponentProps<typeof Plasmic_404>) {
+  return <Plasmic_404 {...props} />;
+}
 
 export default function NotFound() {
-  return <NotFoundClient />;
+  return <Client_404 />;
 }

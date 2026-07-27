@@ -4,7 +4,7 @@ import { createReader } from '@keystatic/core/reader';
 import keystaticConfig from '@/keystatic.config'; 
 
 // Import components
-import ProjectIndexLayout from '@/components/Pages/PagesProjectIndexLayout'; 
+import { ClientProjects } from './page-client';
 import ProjectCard from '@/components/Cards/CardsProjectCard'; 
 
 import { ProjectCardProps } from '@/types/projects';
@@ -42,7 +42,7 @@ export default async function ProjectsIndexPage() {
 
   // Render project cards
   return (
-    <ProjectIndexLayout 
+    <ClientProjects 
       projectListSlot={
         <div className={styles.autoGrid}>
           {projects.map((project) => (

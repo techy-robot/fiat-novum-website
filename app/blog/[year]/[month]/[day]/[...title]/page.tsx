@@ -5,6 +5,9 @@ import keystaticConfig from '@/keystatic.config';
 import BlogPostLayout from '@/components/Pages/PagesBlogPostLayout';
 // Use the React Server Component version of MDXRemote
 import { MDXRemote } from 'next-mdx-remote/rsc'; 
+import { KofiOverlay } from '@/components/Kofi/KofiOverlay';
+import UiButton from '@/components/UI/UiButton';
+import DynamicIcon from '@/components/UI/DynamicIcon';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -149,15 +152,68 @@ export default async function BlogPostPage({ params }: RouteParams) {
 
       <BlogPostLayout 
         title={post.entry.title}
-        contentSlot={
-          <MDXRemote source={mdxContentStr} />
-        } 
         date={post.entry.publishDate}
         coverImage={post.entry.cover ?? undefined}
         coverAlignment={post.entry.coverAlignment ?? undefined}
-        tags={resolvedTags}
-        skills={resolvedSkills}
+        contentSlot={
+          <article
+            className="plasmic_default_styles root_reset_77YCnrwhevb2XmBSeMeRKC root_reset_77YCnrwhevb2XmBSeMeRKC_tags"
+            style={{
+              overflowWrap: "break-word",
+              maxWidth: "100%",
+              minWidth: 0,
+            }}
+          >
+            {(resolvedTags.length > 0 || resolvedSkills.length > 0) && (
+              <div className="post-metadata-block">
+                {resolvedTags.length > 0 && (
+                  <div className="tags-container">
+                    <span className="metadata-label">Tags:</span>
+                    <div className="metadata-list">
+                      {resolvedTags.map((tag) => (
+                        <UiButton
+                          key={tag}
+                          label={tag}
+                          size="small"
+                          outlineStyle={false}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {resolvedSkills.length > 0 && (
+                  <div className="skills-used-container">
+                    <span className="metadata-label">Skills Used:</span>
+                    <div className="metadata-list">
+                      {resolvedSkills.map((skill) => (
+                        <UiButton
+                          key={skill.name}
+                          label={skill.name}
+                          linkTo={skill.link}
+                          iconStart={true}
+                          iconSlot={
+                            <DynamicIcon
+                              iconName={skill.iconName}
+                              size={16}
+                              stroke={1.5}
+                              color="#000000"
+                              style={{ marginRight: "6px" }}
+                            />
+                          }
+                          size="small"
+                          outlineStyle={false}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            <MDXRemote source={mdxContentStr} />
+          </article>
+        } 
       />
+      <KofiOverlay />
     </section>
   );
 }

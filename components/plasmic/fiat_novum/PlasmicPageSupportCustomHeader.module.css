@@ -93,9 +93,12 @@
   transition-duration: 0.3s;
   transition-timing-function: ease-in-out;
   text-decoration-line: none !important;
+  font-family: "tars-mono-smooth";
+  text-transform: uppercase;
   -webkit-transition-property: all;
   -webkit-transition-timing-function: ease-in-out;
   -webkit-transition-duration: 0.3s;
+  padding: 8px;
 }
 .root .link___2WA8K:hover {
   animation: none;
@@ -112,7 +115,10 @@
   height: auto;
   max-width: 100%;
   font-size: 1.25em;
+  font-family: "tars-mono-smooth";
+  text-transform: uppercase;
   min-width: 0;
+  padding: 8px;
 }
 .link__hsojC {
   position: relative;
@@ -125,9 +131,12 @@
   transition-duration: 0.3s;
   transition-timing-function: ease-in-out;
   text-decoration-line: none !important;
+  font-family: "tars-mono-smooth";
+  text-transform: uppercase;
   -webkit-transition-property: all;
   -webkit-transition-timing-function: ease-in-out;
   -webkit-transition-duration: 0.3s;
+  padding: 8px;
 }
 .root .link__hsojC:hover {
   animation: none;
@@ -144,9 +153,12 @@
   transition-duration: 0.3s;
   transition-timing-function: ease-in-out;
   text-decoration-line: none !important;
+  font-family: "tars-mono-smooth";
+  text-transform: uppercase;
   -webkit-transition-property: all;
   -webkit-transition-timing-function: ease-in-out;
   -webkit-transition-duration: 0.3s;
+  padding: 8px;
 }
 .root .link__t05Ll:hover {
   animation: none;

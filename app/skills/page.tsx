@@ -4,7 +4,7 @@ import keystaticConfig from '@/keystatic.config';
 import DynamicIcon from '@/components/UI/DynamicIcon';
 
 // Import components
-import BlogIndexLayout from '@/components/Pages/PagesBlogIndexLayout';
+import { ClientBlog } from '@/app/blog/page-client';
 import UiButton from '@/components/UI/UiButton';
 
 import styles from '@/styles/grid-layout.module.css';
@@ -37,7 +37,7 @@ export default async function SkillsIndexPage() {
 
   // Render skill cards
   return (
-    <BlogIndexLayout 
+    <ClientBlog 
       postListSlot={
         <div className={styles.skillsContainer}>
           {skills.map((skill) => (

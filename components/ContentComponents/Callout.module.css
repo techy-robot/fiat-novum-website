@@ -1,0 +1,63 @@
+.callout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem 1.75rem;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  border-radius: 1rem;
+  background: rgba(18, 18, 20, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.callout:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 36px 0 rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 640px) {
+  .callout {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.calloutContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.calloutTitle {
+  font-family: var(--plasmic-token-sans-serif, 'Inter', system-ui, sans-serif);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.calloutDescription {
+  font-family: var(--plasmic-token-sans-serif, 'Inter', system-ui, sans-serif);
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.65);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.calloutAction {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}

@@ -7,7 +7,7 @@
   overflow: auto;
   box-shadow:
     0px 0px 12px 0px #00000040,
-    0px 0px 0px 0.5px var(--token-CwFWu7E7j_mO);
+    0px 0px 0px 0.5px #e5e7eb;
   border-radius: var(--token-rwGsqMnzf7tR);
   padding: var(--token-D4rW6OTuoU8G);
 }

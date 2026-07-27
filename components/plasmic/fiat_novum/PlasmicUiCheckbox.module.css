@@ -32,7 +32,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--token-gf_m29KWMSak);
-  border: 2px solid var(--token-akjl9VIOtmNZ);
+  border: 2px solid #9ca3af;
 }
 .ariaCheckbox[data-focus-visible] .freeBox {
   outline-style: solid;

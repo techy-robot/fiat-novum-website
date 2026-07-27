@@ -5,6 +5,9 @@ import StarGlowSurface from "@/components/Stars/StarGlowSurface";
 import StarLink from "@/components/Stars/StarLink";
 import TwinklingStar from "@/components/Stars/TwinklingStar";
 import Breadcrumbs from "@/components/UI/Breadcrumbs";
+import Callout from "@/components/ContentComponents/Callout";
+import { KofiCallout } from "@/components/Kofi/KofiCallout";
+import { KofiOverlay } from "@/components/Kofi/KofiOverlay";
 
 export const PLASMIC = initPlasmicLoader({
   projects: [
@@ -15,10 +18,10 @@ export const PLASMIC = initPlasmicLoader({
   ],
   platformOptions: {
     nextjs: {
-      appDir: false,
+      appDir: true,
     }
   },
-  
+
   // By default Plasmic will use the last published version of your project.
   // For development, you can set preview to true, which will use the unpublished
   // project, allowing you to see your designs without publishing.  Please
@@ -142,6 +145,44 @@ PLASMIC.registerComponent(Breadcrumbs, {
     },
   },
   styleSections: true,
+});
+
+PLASMIC.registerComponent(Callout, {
+  name: 'Callout',
+  displayName: 'Callout',
+  section: 'Content',
+  importPath: './components/ContentComponents/Callout',
+  isDefaultExport: true,
+  props: {
+    title: { type: 'string', displayName: 'Title', defaultValue: 'Callout Title' },
+    description: { type: 'string', displayName: 'Description', defaultValue: 'Callout description or body content.' },
+    actionSlot: { type: 'slot', displayName: 'Action Slot' },
+    children: { type: 'slot', displayName: 'Children' },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(KofiCallout, {
+  name: 'KofiCallout',
+  displayName: 'Ko-fi Callout',
+  section: 'Commerce',
+  importPath: './components/Kofi/KofiCallout',
+  props: {
+    title: { type: 'string', displayName: 'Title', defaultValue: 'Enjoyed this article?' },
+    description: { type: 'string', displayName: 'Description', defaultValue: 'Support independent engineering projects, prototypes, and open-source writeups.' },
+    buttonText: { type: 'string', displayName: 'Button Text', defaultValue: 'Support My Projects' },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(KofiOverlay, {
+  name: 'KofiOverlay',
+  displayName: 'Ko-fi Overlay',
+  section: 'Commerce',
+  importPath: './components/Kofi/KofiOverlay',
+  props: {
+    label: { type: 'string', displayName: 'Label', defaultValue: 'Support My Projects' },
+  },
 });
 
 // You can register any code components that you want to use here; see
