@@ -595,7 +595,7 @@
           "id": "-9mnKjgTA9Nb",
           "name": "KofiOverlay",
           "displayName": "KofiOverlay",
-          "componentImportPath": "./components/Kofi/KofiWidget"
+          "componentImportPath": "./components/Kofi/KofiOverlay"
         },
         {
           "id": "sgvalmF7uqzv",

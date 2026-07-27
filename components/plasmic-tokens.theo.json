@@ -463,7 +463,7 @@
     {
       "name": "Basic/Container-Background-Dark",
       "type": "color",
-      "value": "#000000",
+      "value": "#090D10",
       "category": "color",
       "meta": {
         "projectId": "77YCnrwhevb2XmBSeMeRKC",
@@ -471,19 +471,9 @@
       }
     },
     {
-      "name": "Basic/Input-Background",
-      "type": "color",
-      "value": "#E5E7EB",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "Q3KqELvW2Jvm"
-      }
-    },
-    {
       "name": "Basic/Overlay-Background",
       "type": "color",
-      "value": "#0A0A0A80",
+      "value": "#0F161B",
       "category": "color",
       "meta": {
         "projectId": "77YCnrwhevb2XmBSeMeRKC",
@@ -491,33 +481,13 @@
       }
     },
     {
-      "name": "Basic/Ring",
-      "type": "color",
-      "value": "#9CA3AF",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "akjl9VIOtmNZ"
-      }
-    },
-    {
       "name": "Basic/Text-Primary",
       "type": "color",
-      "value": "#030712",
+      "value": "#D5D5D5",
       "category": "color",
       "meta": {
         "projectId": "77YCnrwhevb2XmBSeMeRKC",
         "id": "Pr-CQxrq8NsF"
-      }
-    },
-    {
-      "name": "Basic/Text-Secondary",
-      "type": "color",
-      "value": "#6B7280",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "NvPAOZEg5ALI"
       }
     },
     {
@@ -541,26 +511,6 @@
       }
     },
     {
-      "name": "Brand/Brand-Foreground",
-      "type": "color",
-      "value": "#FFFFFF",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "9BuiortPGE0a"
-      }
-    },
-    {
-      "name": "Brand/Brand-Soft",
-      "type": "color",
-      "value": "#DCFCE7",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "1d2P_8DqUq4R"
-      }
-    },
-    {
       "name": "Brand/Brand-Soft-Foreground",
       "type": "color",
       "value": "#45ABB7",
@@ -568,56 +518,6 @@
       "meta": {
         "projectId": "77YCnrwhevb2XmBSeMeRKC",
         "id": "FNlGonEzr_jx"
-      }
-    },
-    {
-      "name": "Destructive/Destructive",
-      "type": "color",
-      "value": "#DC2626",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "jjwAceg_-Ne1"
-      }
-    },
-    {
-      "name": "Destructive/Destructive-Border",
-      "type": "color",
-      "value": "#FCA5A5",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "DJBXOjR5oJ2B"
-      }
-    },
-    {
-      "name": "Destructive/Destructive-Foreground",
-      "type": "color",
-      "value": "#FEF2F2",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "SuiXJr1gCMr-"
-      }
-    },
-    {
-      "name": "Destructive/Destructive-Soft",
-      "type": "color",
-      "value": "#FEE2E2",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "7AgY4lxu5u8A"
-      }
-    },
-    {
-      "name": "Destructive/Destructive-Soft-Foreground",
-      "type": "color",
-      "value": "#7F1D1D",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "ikrh1yu7XOMd"
       }
     },
     {
@@ -651,36 +551,6 @@
       }
     },
     {
-      "name": "Interaction / Disabled",
-      "type": "color",
-      "value": "#FFFFFF40",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "XuhZNhymc_3T"
-      }
-    },
-    {
-      "name": "Interaction / Hovered",
-      "type": "color",
-      "value": "#0000001A",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "HvX6M47iTqmg"
-      }
-    },
-    {
-      "name": "Interaction / Pressed",
-      "type": "color",
-      "value": "#00000033",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "SGXCbuZR7A5b"
-      }
-    },
-    {
       "name": "Line-height-LG",
       "type": "lineheight",
       "value": "1.4",
@@ -708,116 +578,6 @@
       "meta": {
         "projectId": "77YCnrwhevb2XmBSeMeRKC",
         "id": "OTNKE8pX7SZA"
-      }
-    },
-    {
-      "name": "Muted/Muted",
-      "type": "color",
-      "value": "#6B7280",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "-qVKyXglxE_T"
-      }
-    },
-    {
-      "name": "Muted/Muted-Border",
-      "type": "color",
-      "value": "#E5E7EB",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "CwFWu7E7j_mO"
-      }
-    },
-    {
-      "name": "Muted/Muted-Foreground",
-      "type": "color",
-      "value": "#E5E7EB",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "6GLXS339DFWK"
-      }
-    },
-    {
-      "name": "Muted/Muted-Soft",
-      "type": "color",
-      "value": "#F3F4F6",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "ZSxDl47G_hl-"
-      }
-    },
-    {
-      "name": "Muted/Muted-Soft-Foreground",
-      "type": "color",
-      "value": "#6B7280",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "j_gyKNJQwP8I"
-      }
-    },
-    {
-      "name": "Muted/Muted-Soft-Hover",
-      "type": "color",
-      "value": "#E5E7EB",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "yd1KzfLyM8l0"
-      }
-    },
-    {
-      "name": "Neutral/Neutral",
-      "type": "color",
-      "value": "#374151",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "D0eLxsVwhe4n"
-      }
-    },
-    {
-      "name": "Neutral/Neutral-Border",
-      "type": "color",
-      "value": "#D1D5DB",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "TIkEhxN3gozN"
-      }
-    },
-    {
-      "name": "Neutral/Neutral-Foreground",
-      "type": "color",
-      "value": "#F9FAFB",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "RV5HZOZ-O0QZ"
-      }
-    },
-    {
-      "name": "Neutral/Neutral-Soft",
-      "type": "color",
-      "value": "#E5E7EB",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "9kOusHHanRX-"
-      }
-    },
-    {
-      "name": "Neutral/Neutral-Soft-Foreground",
-      "type": "color",
-      "value": "#111827",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "eAO7KvKp-GVB"
       }
     },
     {
@@ -928,106 +688,6 @@
       "meta": {
         "projectId": "77YCnrwhevb2XmBSeMeRKC",
         "id": "BdshjNcEeSD0"
-      }
-    },
-    {
-      "name": "Success/Success",
-      "type": "color",
-      "value": "#16A34A",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "VlsLKThBr-ma"
-      }
-    },
-    {
-      "name": "Success/Success-Border",
-      "type": "color",
-      "value": "#86EFAC",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "-qRuF6YAE8lK"
-      }
-    },
-    {
-      "name": "Success/Success-Foreground",
-      "type": "color",
-      "value": "#F0FDF4",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "OirE8p4Awxm-"
-      }
-    },
-    {
-      "name": "Success/Success-Soft",
-      "type": "color",
-      "value": "#DCFCE7",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "_XHPeBEu00up"
-      }
-    },
-    {
-      "name": "Success/Success-Soft-Foreground",
-      "type": "color",
-      "value": "#14532D",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "ZZLww2fwMRqp"
-      }
-    },
-    {
-      "name": "Warning/Warning",
-      "type": "color",
-      "value": "#FACC15",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "DGT779UfdKvo"
-      }
-    },
-    {
-      "name": "Warning/Warning-Border",
-      "type": "color",
-      "value": "#FDE047",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "4LdPcRciivd_"
-      }
-    },
-    {
-      "name": "Warning/Warning-Foreground",
-      "type": "color",
-      "value": "#422006",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "0bnAgJwjBOQZ"
-      }
-    },
-    {
-      "name": "Warning/Warning-Soft",
-      "type": "color",
-      "value": "#FEF9C3",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "10KQA406nC_h"
-      }
-    },
-    {
-      "name": "Warning/Warning-Soft-Foreground",
-      "type": "color",
-      "value": "#713F12",
-      "category": "color",
-      "meta": {
-        "projectId": "77YCnrwhevb2XmBSeMeRKC",
-        "id": "Ub1lWPudDYSE"
       }
     },
     {

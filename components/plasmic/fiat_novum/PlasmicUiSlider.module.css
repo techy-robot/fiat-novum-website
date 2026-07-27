@@ -37,7 +37,7 @@
 }
 .background {
   display: flex;
-  background: var(--token-Q3KqELvW2Jvm);
+  background: #e5e7eb;
   height: var(--token-BdshjNcEeSD0);
   width: 100%;
   min-width: 0;
