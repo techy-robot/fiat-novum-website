@@ -4,7 +4,7 @@ import { createReader } from '@keystatic/core/reader';
 import keystaticConfig from '@/keystatic.config'; 
 
 // Import components (with client wrappers)
-import BlogIndexLayout from '@/components/Pages/PagesBlogIndexLayout';
+import { ClientBlog } from './page-client';
 import BlogCard from '@/components/Cards/CardsBlogCard';
 
 import { BlogCardProps } from '@/types/blog';
@@ -46,7 +46,7 @@ export default async function BlogIndexPage() {
 
   // Render blog cards
   return (
-    <BlogIndexLayout 
+    <ClientBlog 
       postListSlot={
         <div className={styles.autoGrid}>
           {posts.map((post) => (
