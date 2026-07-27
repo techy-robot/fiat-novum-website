@@ -137,7 +137,7 @@
   max-width: 100%;
   text-align: center;
   justify-self: auto;
-  color: var(--token-Pr-CQxrq8NsF);
+  color: var(--token-W1ScpvjFaWi_);
   padding: 8px;
 }
 .resetStarGameButton:global(.__wab_instance) {
@@ -396,10 +396,10 @@
   width: 100%;
   height: auto;
   max-width: 100%;
-  color: var(--token-Pr-CQxrq8NsF);
   text-align: center;
   background: var(--token-FNlGonEzr_jx);
   text-transform: uppercase;
+  color: var(--token-GVsoIpJlGJFU);
   grid-column-start: 1 !important;
   grid-column-end: -1 !important;
   padding: 10px;
