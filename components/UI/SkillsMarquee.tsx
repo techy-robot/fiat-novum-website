@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from 'react';
-import { motion, useAnimate, AnimationPlaybackControls } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { motion, useMotionValue, useTransform, useAnimationFrame, animate } from 'framer-motion';
 import UiButton from "@/components/UI/UiButton";
 import DynamicIcon from "@/components/UI/DynamicIcon";
 import { Skill } from "@/types/skills";
@@ -9,13 +9,13 @@ import styles from "./SkillsMarquee.module.css";
 
 interface SkillsMarqueeProps {
   skills: Skill[];
-  speed?: number; // duration in seconds for one full loop cycle
+  speed?: number; // duration in seconds for one full 50% loop cycle
 }
 
 export default function SkillsMarquee({ skills, speed = 30 }: SkillsMarqueeProps) {
-  const [scope, animate] = useAnimate();
   const [isHovered, setIsHovered] = useState(false);
-  const animationRef = useRef<AnimationPlaybackControls | null>(null);
+  const x = useMotionValue(0);
+  const speedMultiplier = useMotionValue(1);
 
   // Duplicate the skills array 4 times to ensure seamless infinite looping on any screen size
   const marqueeItems = React.useMemo(() => {
@@ -23,37 +23,41 @@ export default function SkillsMarquee({ skills, speed = 30 }: SkillsMarqueeProps
     return [...skills, ...skills, ...skills, ...skills];
   }, [skills]);
 
-  // Framer Motion (motion.dev) animation setup with percentage-based transform (0% to -50%)
-  // This allows seamless looping and continuous fluid scaling on resize without JS layout calculations.
-  useEffect(() => {
-    if (!scope.current || marqueeItems.length === 0) return;
+  // Calculate speed in percentage per second (since track loops every -50%)
+  const percentPerSecond = 50 / (speed > 0 ? speed : 30);
 
-    animationRef.current = animate(
-      scope.current,
-      { x: ["0%", "-50%"] },
-      {
-        ease: "linear",
-        duration: speed,
-        repeat: Infinity,
-        repeatType: "loop",
-      }
-    );
+  // Continuous frame loop: position integration (dx = speed * dt) eliminates timeline jumps
+  useAnimationFrame((_, delta) => {
+    if (marqueeItems.length === 0) return;
 
-    return () => {
-      animationRef.current?.stop();
-    };
-  }, [speed, animate, scope, marqueeItems.length]);
+    const deltaSeconds = delta / 1000;
+    const currentMultiplier = speedMultiplier.get();
 
-  // Handle play/pause smoothly on hover
-  useEffect(() => {
-    if (animationRef.current) {
-      if (isHovered) {
-        animationRef.current.pause();
-      } else {
-        animationRef.current.play();
-      }
+    if (currentMultiplier <= 0.0001) return;
+
+    let nextX = x.get() - percentPerSecond * currentMultiplier * deltaSeconds;
+
+    // Wrap around seamlessly at -50%
+    if (nextX <= -50) {
+      nextX += 50;
     }
-  }, [isHovered]);
+
+    x.set(nextX);
+  });
+
+  // Smoothly animate the speed multiplier (1 -> 0 on hover, 0 -> 1 on leave)
+  useEffect(() => {
+    const targetMultiplier = isHovered ? 0 : 1;
+
+    const controls = animate(speedMultiplier, targetMultiplier, {
+      duration: 0.8,
+      ease: [0.25, 0.1, 0.25, 1.0], // smooth cubic-bezier curve for natural deceleration & acceleration
+    });
+
+    return () => controls.stop();
+  }, [isHovered, speedMultiplier]);
+
+  const xTransform = useTransform(x, (val) => `${val}%`);
 
   if (marqueeItems.length === 0) return null;
 
@@ -63,7 +67,7 @@ export default function SkillsMarquee({ skills, speed = 30 }: SkillsMarqueeProps
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <motion.div ref={scope} className={styles.marqueeTrack}>
+      <motion.div style={{ x: xTransform }} className={styles.marqueeTrack}>
         {marqueeItems.map((skill, index) => (
           <div key={`${skill.name}-${index}`} className={styles.marqueeItem}>
             <UiButton
