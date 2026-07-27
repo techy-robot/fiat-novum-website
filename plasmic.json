@@ -451,12 +451,16 @@
           "projectId": "77YCnrwhevb2XmBSeMeRKC",
           "renderModuleFilePath": "plasmic/fiat_novum/PlasmicHomepage.tsx",
           "importSpec": {
-            "modulePath": "plasmic/useless-generated-pages/index.tsx"
+            "modulePath": "../app/page.tsx"
           },
           "cssFilePath": "plasmic/fiat_novum/PlasmicHomepage.module.css",
           "scheme": "blackbox",
           "componentType": "page",
-          "path": "/"
+          "path": "/",
+          "rsc": {
+            "serverModulePath": "plasmic/fiat_novum/PlasmicHomepageServer.tsx",
+            "clientModulePath": "../app/page-client.tsx"
+          }
         },
         {
           "id": "krbHlVxjDAgo",
@@ -27217,8 +27221,7 @@
   "wrapPagesWithGlobalContexts": true,
   "preserveJsImportExtensions": false,
   "nextjsConfig": {
-    "appDir": "../app",
-    "pagesDir": "plasmic/useless-generated-pages"
+    "pagesDir": "../app"
   },
   "cliVersion": "0.1.364",
   "$schema": "https://unpkg.com/@plasmicapp/cli@0.1.364/dist/plasmic.schema.json"

@@ -18,7 +18,7 @@ export const PLASMIC = initPlasmicLoader({
   ],
   platformOptions: {
     nextjs: {
-      appDir: false,
+      appDir: true,
     }
   },
 

@@ -11,11 +11,13 @@
 // Plasmic Project: 77YCnrwhevb2XmBSeMeRKC
 // Component: SRR7d6afVmf-
 
+"use client";
+
 import * as React from "react";
 
 import Head from "next/head";
 import Link, { LinkProps } from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 import {
   Flex as Flex__,
@@ -57,7 +59,9 @@ import {
   DataCtxReader as DataCtxReader__,
   useDataEnv,
   useGlobalActions
-} from "@plasmicapp/react-web/lib/host";
+} from "@plasmicapp/host";
+
+import { generateDynamicMetadata, PageCtx } from "./PlasmicHomepageServer"; // plasmic-import: SRR7d6afVmf-/rscServer
 
 import PageSupportCustomHeader from "../../PageSupport/PageSupportCustomHeader"; // plasmic-import: lVLsklxwqNh2/component
 import StarGlowSurface from "@/components/Stars/StarGlowSurface"; // plasmic-import: hQM1E7ocOG30/codeComponent
@@ -84,22 +88,6 @@ function wrapQueriesWithLoadingProxy($q: any): any {
       return !query || query.isLoading || !query.data ? emptyProxy : query;
     }
   });
-}
-
-export type PageCtx = {
-  pageRoute: string;
-  pagePath: string;
-  params: Record<string, string | string[] | undefined>;
-  query: Record<string, string | string[] | undefined>;
-};
-
-export function generateDynamicMetadata($q: any, $ctx: PageCtx) {
-  return {
-    openGraph: {},
-    twitter: {
-      card: "summary" as const
-    }
-  };
 }
 
 createPlasmicElementProxy;
@@ -769,14 +757,7 @@ export const PlasmicHomepage = Object.assign(
 
     // Metadata about props expected for PlasmicHomepage
     internalVariantProps: PlasmicHomepage__VariantProps,
-    internalArgProps: PlasmicHomepage__ArgProps,
-
-    pageMetadata: generateDynamicMetadata(wrapQueriesWithLoadingProxy({}), {
-      pageRoute: "/",
-      pagePath: "/",
-      params: {},
-      query: {}
-    })
+    internalArgProps: PlasmicHomepage__ArgProps
   }
 );
 

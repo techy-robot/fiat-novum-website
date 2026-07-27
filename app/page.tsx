@@ -1,6 +1,5 @@
-
 import { Metadata } from "next";
-import Homepage from "@/components/HomepageWrapper";
+import { ClientHomepage } from "./page-client";
 import { Analytics } from '@vercel/analytics/next';
 import { createReader } from '@keystatic/core/reader';
 import keystaticConfig from '../keystatic.config';
@@ -14,15 +13,12 @@ import ProjectCard from '@/components/Cards/CardsProjectCard';
 import Link from 'next/link';
 import styles from './page.module.css';
 
-// Handle SEO here
 export const metadata: Metadata = {
   title: "Fiat Novum | Engineering & Design Portfolio",
   description: "Bridging the gap between hardware engineering and magic.",
 };
 
-// Render the page
 export default async function Page() {
-
   const reader = createReader(process.cwd(), keystaticConfig);
   
   // 1. Fetch Skills Data
@@ -45,9 +41,7 @@ export default async function Page() {
       coverAlignment: item.entry.coverAlignment || undefined,
       url: `/projects/${item.slug}`,
     }))
-    // Sort highest coolness factor to lowest
     .sort((a, b) => b.coolnessFactor - a.coolnessFactor) 
-    // Grab only the top 3
     .slice(0, 3); 
 
   // 3. Fetch About Me Data
@@ -66,32 +60,29 @@ export default async function Page() {
     <SkillsMarquee skills={skills} />
   );
 
-  const featuredProjectsSlot=(
-    <>
-      <div className={styles.strictGridLayout}>
-        {featuredProjects.map((project) => (
-          <Link 
-            href={project.url} 
-            key={project.url} 
-            className={styles.cardLink}
-          >
-            <ProjectCard 
-              title={project.title} 
-              summary={project.summary}
-              coolnessFactor={project.coolnessFactor}
-              coverImage={project.cover} 
-              coverAlignment={project.coverAlignment}
-            />
-          </Link>
-        ))}
-      </div>
-    </>
+  const featuredProjectsSlot = (
+    <div className={styles.strictGridLayout}>
+      {featuredProjects.map((project) => (
+        <Link 
+          href={project.url} 
+          key={project.url} 
+          className={styles.cardLink}
+        >
+          <ProjectCard 
+            title={project.title} 
+            summary={project.summary}
+            coolnessFactor={project.coolnessFactor}
+            coverImage={project.cover} 
+            coverAlignment={project.coverAlignment}
+          />
+        </Link>
+      ))}
+    </div>
   );
 
   return (
     <>
-      {/* Pass the new featuredProjects array to your wrapper */}
-      <Homepage 
+      <ClientHomepage 
         skills={skillTrackSlot} 
         projects={featuredProjectsSlot} 
         aboutTitle={aboutTitle}

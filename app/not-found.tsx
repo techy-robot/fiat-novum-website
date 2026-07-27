@@ -1,11 +1,7 @@
-// app/not-found.tsx
-import { Metadata } from 'next';
-import NotFoundClient from './NotFoundClient'; 
+"use client";
 
-export const metadata: Metadata = {
-  title: '404 - Page Not Found',
-};
+import Pages404 from "@/components/Pages/Pages404";
 
 export default function NotFound() {
-  return <NotFoundClient />;
+  return <Pages404 />;
 }
