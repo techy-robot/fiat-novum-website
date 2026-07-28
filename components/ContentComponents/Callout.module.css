@@ -42,7 +42,7 @@
   font-family: 'Nunito', var(--plasmic-token-sans-serif, system-ui, sans-serif);
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--plasmic-token-brand-brand-soft-foreground, var(--token-FNlGonEzr_jx, #45abb7));
+  color: var(--plasmic-token-basic-text-primary, var(--token-Pr-CQxrq8NsF, #d5d5d5));
   margin: 0;
   line-height: 1.3;
   letter-spacing: -0.01em;
