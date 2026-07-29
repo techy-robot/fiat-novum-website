@@ -1,4 +1,3 @@
-import React from 'react';
 import Callout from './Callout';
 import DynamicIcon from '@/components/UI/DynamicIcon';
 import UiButton from '@/components/UI/UiButton';

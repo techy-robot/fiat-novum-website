@@ -23,11 +23,7 @@ export const PLASMIC = initPlasmicLoader({
     }
   },
 
-  // By default Plasmic will use the last published version of your project.
-  // For development, you can set preview to true, which will use the unpublished
-  // project, allowing you to see your designs without publishing.  Please
-  // only use this for development, as this is significantly slower.
-  preview: false,
+  preview: process.env.NODE_ENV === "development" || process.env.PLASMIC_PREVIEW === "true",
 });
 
 const STAR_GAME_SECTION = "Star Game";
