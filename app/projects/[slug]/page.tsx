@@ -6,6 +6,7 @@ import keystaticConfig from '@/keystatic.config';
 import ProjectPostLayout from '@/components/Pages/PagesProjectPostLayout';
 // Use the React Server Component version of MDXRemote
 import { MDXRemote } from 'next-mdx-remote/rsc';
+import { mdxComponents } from '@/components/ContentComponents/mdxComponents';
 // Components
 import { KofiOverlay } from '@/components/Kofi/KofiOverlay';
 import CardsMetadataDisplay, { MetadataSectionData } from '@/components/CardsMetadataDisplay';
@@ -166,7 +167,7 @@ export default async function ProjectPostPage({ params }: RouteParams) {
               minWidth: 0,
             }}
           >
-            <MDXRemote source={mdxContentStr} />
+            <MDXRemote source={mdxContentStr} components={mdxComponents} />
           </article>
         }
       />

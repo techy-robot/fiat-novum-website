@@ -6,6 +6,7 @@ import keystaticConfig from '../keystatic.config';
 import { ProjectCardProps } from "@/types/projects";
 import { Skill } from "@/types/skills";
 import { MDXRemote } from 'next-mdx-remote/rsc';
+import { mdxComponents } from '@/components/ContentComponents/mdxComponents';
 
 import React from 'react';
 import SkillsMarquee from "@/components/UI/SkillsMarquee";
@@ -87,7 +88,7 @@ export default async function Page() {
         projects={featuredProjectsSlot} 
         aboutTitle={aboutTitle}
         aboutAvatar={aboutAvatar}
-        aboutContent={aboutContentStr ? <MDXRemote source={aboutContentStr} /> : null}
+        aboutContent={aboutContentStr ? <MDXRemote source={aboutContentStr} components={mdxComponents} /> : null}
       />
       <Analytics />
     </>
