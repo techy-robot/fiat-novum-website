@@ -21,3 +21,25 @@
 - Always verify changes against ESLint (`npm run lint`) and production compilation (`npm run build`) before completing tasks or recommending code to be committed/pushed.
 - **Why**: Local development server (`npm run dev`) is lenient with unescaped React entities, unused variables, or subtle type mismatches, but Vercel production deployments strictly enforce `--max-warnings 0` and fail builds on any ESLint error or warning.
 - Fix all lint errors, unused imports/variables, or type mismatches immediately within modified files rather than leaving them for production deployment to catch.
+
+## Component Registration (Plasmic & Keystatic)
+
+When registering new components for Plasmic Studio and Keystatic CMS:
+
+### 1. Plasmic Registration (`plasmic-init.ts`)
+- Import component in [plasmic-init.ts](file:///home/asher/PROJECTS/Business/fiat-novum-website/plasmic-init.ts).
+- Register using `PLASMIC.registerComponent(Component, { ... })`:
+  - Set `name`, `displayName`, `description`, `section`, `importPath`, and `isDefaultExport`.
+  - Define `props` (`string`, `number`, `boolean`, `choice`, `slot`) with sensible defaults.
+  - Enable `styleSections: true` where appropriate.
+
+### 2. Keystatic Registration (`keystatic.config.ts`)
+- Import helper functions (`wrapper`, `inline`, `block`) from `@keystatic/core/content-components`.
+- Define field schema using `@keystatic/core` `fields.*` primitives.
+- Register entries under `componentBlocks` in [keystatic.config.ts](file:///home/asher/PROJECTS/Business/fiat-novum-website/keystatic.config.ts):
+  - Register PascalCase (`ComponentName`), camelCase (`componentName`), and shorthand aliases so MDX serialization works seamlessly regardless of tag casing.
+
+### 3. MDX Remote Component Mapping (`mdxComponents.tsx`)
+- Export tag mappings in [mdxComponents.tsx](file:///home/asher/PROJECTS/Business/fiat-novum-website/components/ContentComponents/mdxComponents.tsx).
+- All pages rendering MDX must pass `components={mdxComponents}` to `<MDXRemote />`.
+
