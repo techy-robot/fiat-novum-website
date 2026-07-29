@@ -621,6 +621,12 @@
           "name": "Callout",
           "displayName": "Callout",
           "componentImportPath": "./components/ContentComponents/Callout"
+        },
+        {
+          "id": "29PpsyQhDbK2",
+          "name": "DynamicIcon",
+          "displayName": "DynamicIcon",
+          "componentImportPath": "@/components/UI/DynamicIcon"
         }
       ],
       "customFunctions": []

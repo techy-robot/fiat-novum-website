@@ -345,8 +345,10 @@
   position: relative;
   align-content: center;
   justify-items: flex-start;
-  width: 100vw;
+  width: 100%;
   overflow: hidden;
+  grid-column-start: 1 !important;
+  grid-column-end: -1 !important;
   grid-template-columns:
     var(--plsmc-viewport-gap) 1fr minmax(0, var(--plsmc-wide-chunk))
     min(
