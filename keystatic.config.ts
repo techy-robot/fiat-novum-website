@@ -23,6 +23,35 @@ const dynamicIconSchema = {
   }),
 };
 
+const uiButtonSchema = {
+  label: fields.text({
+    label: 'Button Label',
+    defaultValue: 'Click Here',
+    validation: { isRequired: true },
+  }),
+  linkTo: fields.text({
+    label: 'Destination Link / URL (e.g. /projects, https://...)',
+    defaultValue: '',
+  }),
+  openLinkInNewTab: fields.checkbox({
+    label: 'Open link in new tab?',
+    defaultValue: false,
+  }),
+  size: fields.select({
+    label: 'Button Size',
+    options: [
+      { label: 'Default', value: '' },
+      { label: 'Small', value: 'small' },
+      { label: 'Large', value: 'large' },
+    ],
+    defaultValue: '',
+  }),
+  outlineStyle: fields.checkbox({
+    label: 'Outline Style',
+    defaultValue: false,
+  }),
+};
+
 const componentBlocks = {
   callout: wrapper({
     label: 'Callout',
@@ -42,6 +71,18 @@ const componentBlocks = {
   icon: block({
     label: 'Dynamic Icon (Block)',
     schema: dynamicIconSchema,
+  }),
+  UiButton: inline({
+    label: 'UI Button',
+    schema: uiButtonSchema,
+  }),
+  uiButton: inline({
+    label: 'UI Button (Inline)',
+    schema: uiButtonSchema,
+  }),
+  button: block({
+    label: 'UI Button (Block)',
+    schema: uiButtonSchema,
   }),
 };
 
