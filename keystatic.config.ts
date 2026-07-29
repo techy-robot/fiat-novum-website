@@ -2,7 +2,26 @@
 
 // keystatic.config.ts
 import { config, fields, collection, singleton } from '@keystatic/core';
-import { wrapper } from '@keystatic/core/content-components';
+import { wrapper, inline, block } from '@keystatic/core/content-components';
+
+const dynamicIconSchema = {
+  iconName: fields.text({
+    label: 'Tabler Icon Name (e.g. Cpu, Zap, Code, Terminal, BrandGithub)',
+    defaultValue: 'Cpu',
+  }),
+  size: fields.integer({
+    label: 'Size (px)',
+    defaultValue: 24,
+  }),
+  color: fields.text({
+    label: 'Color (e.g. currentColor, #000000)',
+    defaultValue: 'currentColor',
+  }),
+  stroke: fields.number({
+    label: 'Stroke Width',
+    defaultValue: 2,
+  }),
+};
 
 const componentBlocks = {
   callout: wrapper({
@@ -11,7 +30,19 @@ const componentBlocks = {
       title: fields.text({ label: 'Title', defaultValue: 'Callout Title' }),
       description: fields.text({ label: 'Description', multiline: true }),
     },
-  })
+  }),
+  DynamicIcon: inline({
+    label: 'Dynamic Icon',
+    schema: dynamicIconSchema,
+  }),
+  dynamicIcon: inline({
+    label: 'Dynamic Icon (Inline)',
+    schema: dynamicIconSchema,
+  }),
+  icon: block({
+    label: 'Dynamic Icon (Block)',
+    schema: dynamicIconSchema,
+  }),
 };
 
 export default config({

@@ -4,6 +4,7 @@ import ResetStarGameButton from "@/components/Stars/ResetStarGameButton";
 import StarGlowSurface from "@/components/Stars/StarGlowSurface";
 import StarLink from "@/components/Stars/StarLink";
 import TwinklingStar from "@/components/Stars/TwinklingStar";
+import DynamicIcon from "@/components/UI/DynamicIcon";
 import Breadcrumbs from "@/components/UI/Breadcrumbs";
 import Callout from "@/components/ContentComponents/Callout";
 import { KofiCallout } from "@/components/Kofi/KofiCallout";
@@ -142,6 +143,43 @@ PLASMIC.registerComponent(Breadcrumbs, {
       displayName: "Page Title",
       defaultValue: "",
       description: "Custom label for the current page. If left blank, falls back to the formatted path segment."
+    },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(DynamicIcon, {
+  name: "DynamicIcon",
+  displayName: "Dynamic Icon",
+  description: "Renders a Tabler icon by name dynamically.",
+  section: "UI",
+  importPath: "@/components/UI/DynamicIcon",
+  isDefaultExport: true,
+  props: {
+    iconName: {
+      type: "string",
+      displayName: "Icon Name",
+      defaultValue: "Cpu",
+      description: "Name of the Tabler icon (e.g. Cpu, Zap, Code, Terminal, BrandGithub)."
+    },
+    size: {
+      type: "number",
+      displayName: "Size",
+      defaultValue: 24,
+    },
+    color: {
+      type: "string",
+      displayName: "Color",
+      defaultValue: "currentColor",
+    },
+    stroke: {
+      type: "number",
+      displayName: "Stroke Width",
+      defaultValue: 2,
+    },
+    className: {
+      type: "string",
+      displayName: "Class Name",
     },
   },
   styleSections: true,
