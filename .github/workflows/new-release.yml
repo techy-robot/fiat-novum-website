@@ -41,8 +41,33 @@ jobs:
 
             core.setOutput('blog_post_url', blogPostUrl);
 
-            // 3. Prepare required summary for Keystatic
-            const summary = `Release ${tagName} of fiat-novum: ${releaseTitle}`;
+            // 3. Extract Summary for Keystatic (supports explicit "summary: ..." line or first text paragraph)
+            let summary = '';
+            const summaryMatch = releaseBody.match(/^summary:\s*(.+)$/im);
+            if (summaryMatch) {
+              summary = summaryMatch[1].trim();
+            } else {
+              const paragraphs = releaseBody
+                .split(/\n\s*\n/)
+                .map(p => p.trim())
+                .filter(p => p && !p.startsWith('#') && !p.startsWith('*') && !p.startsWith('-') && !p.startsWith('>'));
+
+              if (paragraphs.length > 0) {
+                summary = paragraphs[0]
+                  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                  .replace(/[*_`~]/g, '')
+                  .replace(/\s+/g, ' ')
+                  .trim();
+              }
+            }
+
+            if (!summary) {
+              summary = `Release ${tagName} of fiat-novum: ${releaseTitle}`;
+            }
+
+            if (summary.length > 250) {
+              summary = summary.substring(0, 247) + '...';
+            }
 
             // Escape MDX special characters to prevent MDXRemote compile crashes
             const safeBody = releaseBody
