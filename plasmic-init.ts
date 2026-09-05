@@ -4,8 +4,8 @@ import ResetStarGameButton from "@/components/Stars/ResetStarGameButton";
 import StarGlowSurface from "@/components/Stars/StarGlowSurface";
 import StarLink from "@/components/Stars/StarLink";
 import TwinklingStar from "@/components/Stars/TwinklingStar";
-import DynamicIcon from "@/components/UI/DynamicIcon";
 import Breadcrumbs from "@/components/UI/Breadcrumbs";
+import Icon from "@/components/UI/Icon";
 import Callout from "@/components/ContentComponents/Callout";
 import { KofiCallout } from "@/components/Kofi/KofiCallout";
 import { KofiOverlay } from "@/components/Kofi/KofiOverlay";
@@ -144,12 +144,12 @@ PLASMIC.registerComponent(Breadcrumbs, {
   styleSections: true,
 });
 
-PLASMIC.registerComponent(DynamicIcon, {
-  name: "DynamicIcon",
-  displayName: "Dynamic Icon",
-  description: "Renders a Tabler icon by name dynamically.",
+PLASMIC.registerComponent(Icon, {
+  name: "Icon",
+  displayName: "Icon",
+  description: "Renders a Tabler icon by name with customizable size, color, and stroke.",
   section: "UI",
-  importPath: "@/components/UI/DynamicIcon",
+  importPath: "@/components/UI/Icon",
   isDefaultExport: true,
   props: {
     iconName: {

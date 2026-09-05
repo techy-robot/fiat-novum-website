@@ -4,7 +4,7 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 import { wrapper, inline, block } from '@keystatic/core/content-components';
 
-const dynamicIconSchema = {
+const iconSchema = {
   iconName: fields.text({
     label: 'Tabler Icon Name (e.g. Cpu, Zap, Code, Terminal, BrandGithub)',
     defaultValue: 'Cpu',
@@ -60,17 +60,13 @@ const componentBlocks = {
       description: fields.text({ label: 'Description', multiline: true }),
     },
   }),
-  DynamicIcon: inline({
-    label: 'Dynamic Icon',
-    schema: dynamicIconSchema,
+  Icon: inline({
+    label: 'Icon',
+    schema: iconSchema,
   }),
-  dynamicIcon: inline({
-    label: 'Dynamic Icon (Inline)',
-    schema: dynamicIconSchema,
-  }),
-  icon: block({
-    label: 'Dynamic Icon (Block)',
-    schema: dynamicIconSchema,
+  icon: inline({
+    label: 'Icon (Inline)',
+    schema: iconSchema,
   }),
   UiButton: inline({
     label: 'UI Button',

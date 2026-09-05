@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { createReader } from '@keystatic/core/reader';
 import keystaticConfig from '@/keystatic.config'; 
-import DynamicIcon from '@/components/UI/DynamicIcon';
+import Icon from '@/components/UI/Icon';
 
 // Import components
 import { ClientBlog } from '@/app/blog/page-client';
@@ -47,7 +47,7 @@ export default async function SkillsIndexPage() {
               linkTo={skill.url}
               iconStart={true}
               iconSlot={
-                <DynamicIcon 
+                <Icon 
                   iconName={skill.iconName}
                   size={20} 
                   stroke={1.5} 

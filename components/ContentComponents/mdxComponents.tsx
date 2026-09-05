@@ -1,13 +1,12 @@
 import Callout from './Callout';
-import DynamicIcon from '@/components/UI/DynamicIcon';
 import UiButton from '@/components/UI/UiButton';
+import Icon from '@/components/UI/Icon';
 
 export const mdxComponents = {
   Callout,
   callout: Callout,
-  DynamicIcon,
-  dynamicIcon: DynamicIcon,
-  icon: DynamicIcon,
+  Icon,
+  icon: Icon,
   UiButton,
   uiButton: UiButton,
   button: UiButton,

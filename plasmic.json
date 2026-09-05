@@ -624,9 +624,9 @@
         },
         {
           "id": "29PpsyQhDbK2",
-          "name": "DynamicIcon",
-          "displayName": "DynamicIcon",
-          "componentImportPath": "@/components/UI/DynamicIcon"
+          "name": "Icon",
+          "displayName": "Icon",
+          "componentImportPath": "@/components/UI/Icon"
         }
       ],
       "customFunctions": []

@@ -7,7 +7,7 @@ import {
 } from "./plasmic/fiat_novum/PlasmicCardsMetadataDisplay";
 import { HTMLElementRefOf } from "@plasmicapp/react-web";
 import UiButton from "./UI/UiButton";
-import DynamicIcon from "./UI/DynamicIcon";
+import Icon from "./UI/Icon";
 import styles from "./CardsMetadataDisplay.module.css";
 
 // Obsidian-style Property Metadata Types
@@ -123,7 +123,7 @@ function renderSectionItems(section: MetadataSectionData): React.ReactNode {
           iconStart={!!skill.iconName}
           iconSlot={
             skill.iconName ? (
-              <DynamicIcon
+              <Icon
                 iconName={skill.iconName}
                 size={16}
                 stroke={1.5}
@@ -176,7 +176,7 @@ function renderSectionItems(section: MetadataSectionData): React.ReactNode {
                 className={styles.plainLink}
               >
                 {item.iconName && (
-                  <DynamicIcon
+                  <Icon
                     iconName={item.iconName}
                     size={14}
                     stroke={1.5}
