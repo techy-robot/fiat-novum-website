@@ -9,7 +9,8 @@ import { MDXRemote } from 'next-mdx-remote/rsc';
 import { mdxComponents } from '@/components/ContentComponents/mdxComponents';
 // Components
 import { KofiOverlay } from '@/components/Kofi/KofiOverlay';
-import CardsMetadataDisplay, { MetadataSectionData } from '@/components/CardsMetadataDisplay';
+import CardsMetadataDisplay from '@/components/CardsMetadataDisplay';
+import { resolveMetadata } from '@/lib/contentUtils';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -38,24 +39,12 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
   // Construct the absolute path to the generated open graph image
   const ogImageUrl = `/api/og/projects/${slug}`;
 
-  const tagSlugs = project.tags || [];
-  const allTags = await reader.collections.tags.all();
-  const resolvedTags = tagSlugs
-    .map((ts) => allTags.find((t) => t.slug === ts)?.entry.name || ts)
-    .filter((t): t is string => !!t);
-
-  const skillSlugs = project.skills || [];
-  const allSkills = await reader.collections.skills.all();
-  const resolvedSkillNames = skillSlugs
-    .map((slug) => allSkills.find((s) => s.slug === slug)?.entry.name || slug)
-    .filter((s): s is string => !!s);
-
-  const combinedKeywords = [...resolvedTags, ...resolvedSkillNames];
+  const { keywords } = await resolveMetadata(project.tags, project.skills);
 
   return {
     title: `${project.title}`,
     description: project.summary || `View project ${project.title}`,
-    keywords: combinedKeywords,
+    keywords,
     openGraph: {
       title: project.title,
       description: project.summary,
@@ -91,25 +80,10 @@ export default async function ProjectPostPage({ params }: RouteParams) {
   // Extract the raw MDX content string
   const mdxContentStr = await project.content();
 
-  const tagSlugs = project.tags || [];
-  const allTags = await reader.collections.tags.all();
-  const resolvedTags = tagSlugs
-    .map((ts) => allTags.find((t) => t.slug === ts)?.entry.name || ts)
-    .filter((t): t is string => !!t);
-
-  const skillSlugs = project.skills || [];
-  const allSkills = await reader.collections.skills.all();
-  const resolvedSkills = skillSlugs
-    .map((slug) => {
-      const match = allSkills.find((s) => s.slug === slug);
-      if (!match) return null;
-      return {
-        name: match.entry.name || slug,
-        iconName: match.entry.iconName || "Ta:Code",
-        link: `/skills/${slug}`,
-      };
-    })
-    .filter((s): s is { name: string; iconName: string; link: string; } => !!s);
+  const { keywords, metadataSections } = await resolveMetadata(
+    project.tags,
+    project.skills
+  );
 
   // Generate JSON-LD SEO metadata
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.fiatnovum.com').replace(/\/+$/, '');
@@ -124,22 +98,8 @@ export default async function ProjectPostPage({ params }: RouteParams) {
       url: siteUrl,
     },
     description: project.summary,
-    keywords: [...resolvedTags, ...resolvedSkills.map((s) => s.name)].join(', '),
+    keywords: keywords.join(', '),
   };
-
-  const metadataSections: MetadataSectionData[] = [];
-  if (resolvedTags.length > 0) {
-    metadataSections.push({
-      type: "tags",
-      items: resolvedTags,
-    });
-  }
-  if (resolvedSkills.length > 0) {
-    metadataSections.push({
-      type: "skills",
-      items: resolvedSkills,
-    });
-  }
 
   return (
     <section>

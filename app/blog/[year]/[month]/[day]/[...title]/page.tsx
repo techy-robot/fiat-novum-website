@@ -1,13 +1,14 @@
 import { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { createReader } from '@keystatic/core/reader';
-import keystaticConfig from '@/keystatic.config'; 
+import keystaticConfig from '@/keystatic.config';
 import BlogPostLayout from '@/components/Pages/PagesBlogPostLayout';
 // Use the React Server Component version of MDXRemote
-import { MDXRemote } from 'next-mdx-remote/rsc'; 
+import { MDXRemote } from 'next-mdx-remote/rsc';
 import { mdxComponents } from '@/components/ContentComponents/mdxComponents';
 import { KofiOverlay } from '@/components/Kofi/KofiOverlay';
-import CardsMetadataDisplay, { MetadataSectionData } from '@/components/CardsMetadataDisplay';
+import CardsMetadataDisplay from '@/components/CardsMetadataDisplay';
+import { resolveMetadata } from '@/lib/contentUtils';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -33,7 +34,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: RouteParams): Promise<Metadata> {
   const { year, month, day } = await params;
   const targetDate = `${year}-${month}-${day}`;
-  
+
   // Filter through all posts to find the one for this specific date
   const allPosts = await reader.collections.posts.all();
   const post = allPosts.find((p) => p.entry.publishDate === targetDate);
@@ -43,24 +44,12 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
   // Construct the absolute path to the generated open graph image
   const ogImageUrl = `/api/og/blog/${year}/${month}/${day}/${post.slug}`;
 
-  const tagSlugs = post.entry.tags || [];
-  const allTags = await reader.collections.tags.all();
-  const resolvedTags = tagSlugs
-    .map((slug) => allTags.find((t) => t.slug === slug)?.entry.name || slug)
-    .filter((t): t is string => !!t);
-
-  const skillSlugs = post.entry.skills || [];
-  const allSkills = await reader.collections.skills.all();
-  const resolvedSkillNames = skillSlugs
-    .map((slug) => allSkills.find((s) => s.slug === slug)?.entry.name || slug)
-    .filter((s): s is string => !!s);
-
-  const combinedKeywords = [...resolvedTags, ...resolvedSkillNames];
+  const { keywords } = await resolveMetadata(post.entry.tags, post.entry.skills);
 
   return {
     title: `${post.entry.title}`,
     description: post.entry.summary || `Read ${post.entry.title}`,
-    keywords: combinedKeywords,
+    keywords,
     openGraph: {
       title: post.entry.title,
       description: post.entry.summary,
@@ -95,7 +84,7 @@ export default async function BlogPostPage({ params }: RouteParams) {
 
   // 404 if no post exists for this specific date
   if (!post) {
-    notFound(); 
+    notFound();
   }
 
   // Fluid Slug Handling: Redirect if the slug doesn't match
@@ -104,27 +93,12 @@ export default async function BlogPostPage({ params }: RouteParams) {
   }
 
   // Extract the raw MDX content string
-  const mdxContentStr = await post.entry.content(); 
+  const mdxContentStr = await post.entry.content();
 
-  const tagSlugs = post.entry.tags || [];
-  const allTags = await reader.collections.tags.all();
-  const resolvedTags = tagSlugs
-    .map((slug) => allTags.find((t) => t.slug === slug)?.entry.name || slug)
-    .filter((t): t is string => !!t);
-
-  const skillSlugs = post.entry.skills || [];
-  const allSkills = await reader.collections.skills.all();
-  const resolvedSkills = skillSlugs
-    .map((slug) => {
-      const match = allSkills.find((s) => s.slug === slug);
-      if (!match) return null;
-      return {
-        name: match.entry.name || slug,
-        iconName: match.entry.iconName || "Ta:Code",
-        link: `/skills/${slug}`,
-      };
-    })
-    .filter((s): s is { name: string; iconName: string; link: string; } => !!s);
+  const { keywords, metadataSections } = await resolveMetadata(
+    post.entry.tags,
+    post.entry.skills
+  );
 
   // Generate JSON-LD SEO metadata
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.fiatnovum.com').replace(/\/+$/, '');
@@ -140,22 +114,8 @@ export default async function BlogPostPage({ params }: RouteParams) {
       url: siteUrl,
     },
     description: post.entry.summary,
-    keywords: [...resolvedTags, ...resolvedSkills.map((s) => s.name)].join(', '),
+    keywords: keywords.join(', '),
   };
-
-  const metadataSections: MetadataSectionData[] = [];
-  if (resolvedTags.length > 0) {
-    metadataSections.push({
-      type: "tags",
-      items: resolvedTags,
-    });
-  }
-  if (resolvedSkills.length > 0) {
-    metadataSections.push({
-      type: "skills",
-      items: resolvedSkills,
-    });
-  }
 
   return (
     <section>
@@ -165,7 +125,7 @@ export default async function BlogPostPage({ params }: RouteParams) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <BlogPostLayout 
+      <BlogPostLayout
         title={post.entry.title}
         date={post.entry.publishDate}
         coverImage={post.entry.cover ?? undefined}
@@ -186,7 +146,7 @@ export default async function BlogPostPage({ params }: RouteParams) {
           >
             <MDXRemote source={mdxContentStr} components={mdxComponents} />
           </article>
-        } 
+        }
       />
       <KofiOverlay />
     </section>
