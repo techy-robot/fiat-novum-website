@@ -2,9 +2,8 @@ import { MetadataRoute } from 'next';
 import { createReader } from '@keystatic/core/reader';
 import keystaticConfig from '../keystatic.config';
 
-const BASE_URL = 'https://www.fiatnovum.com';
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.fiatnovum.com').replace(/\/+$/, '');
     const staticPaths = [
         '',
         '/blog',
@@ -14,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ];
 
     const staticRoutes: MetadataRoute.Sitemap = staticPaths.map((path) => ({
-        url: `${BASE_URL}${path}`,
+        url: `${baseUrl}${path}`,
         lastModified: new Date(),
         changeFrequency: path === '' ? 'daily' : 'weekly',
         priority: path === '' ? 1.0 : 0.8,
@@ -37,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         : new Date();
 
         return {
-        url: `${BASE_URL}/blog/${post.slug}`,
+        url: `${baseUrl}/blog/${post.slug}`,
         lastModified: lastMod,
         changeFrequency: 'monthly' as const,
         priority: 0.6,
@@ -45,14 +44,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     projectsRoutes = projects.map((project) => ({
-        url: `${BASE_URL}/projects/${project.slug}`,
+        url: `${baseUrl}/projects/${project.slug}`,
         lastModified: new Date(),
         changeFrequency: 'monthly' as const,
         priority: 0.6,
     }));
 
     skillsRoutes = skills.map((skill) => ({
-        url: `${BASE_URL}/skills/${skill.slug}`,
+        url: `${baseUrl}/skills/${skill.slug}`,
         lastModified: new Date(),
         changeFrequency: 'monthly' as const,
         priority: 0.5,

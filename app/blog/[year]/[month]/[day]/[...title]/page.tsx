@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
       description: post.entry.summary,
       type: 'article',
       publishedTime: post.entry.publishDate,
-      url: `https://www.fiatnovum.com/blog/${year}/${month}/${day}/${post.slug}`,
+      url: `/blog/${year}/${month}/${day}/${post.slug}`,
       images: [
         {
           url: ogImageUrl,
@@ -127,16 +127,17 @@ export default async function BlogPostPage({ params }: RouteParams) {
     .filter((s): s is { name: string; iconName: string; link: string; } => !!s);
 
   // Generate JSON-LD SEO metadata
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.fiatnovum.com').replace(/\/+$/, '');
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.entry.title,
-    image: post.entry.cover || 'https://www.fiatnovum.com/default-blog-og.jpg',
+    image: post.entry.cover || `${siteUrl}/default-blog-og.jpg`,
     datePublished: post.entry.publishDate,
     author: {
       '@type': 'Person',
       name: 'Asher Edwards',
-      url: 'https://www.fiatnovum.com',
+      url: siteUrl,
     },
     description: post.entry.summary,
     keywords: [...resolvedTags, ...resolvedSkills.map((s) => s.name)].join(', '),

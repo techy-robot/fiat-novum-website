@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
       title: project.title,
       description: project.summary,
       type: 'article',
-      url: `https://www.fiatnovum.com/projects/${slug}`,
+      url: `/projects/${slug}`,
       images: [
         {
           url: ogImageUrl,
@@ -112,15 +112,16 @@ export default async function ProjectPostPage({ params }: RouteParams) {
     .filter((s): s is { name: string; iconName: string; link: string; } => !!s);
 
   // Generate JSON-LD SEO metadata
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.fiatnovum.com').replace(/\/+$/, '');
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     headline: project.title,
-    image: project.cover || 'https://www.fiatnovum.com/default-project-og.jpg',
+    image: project.cover || `${siteUrl}/default-project-og.jpg`,
     author: {
       '@type': 'Person',
       name: 'Asher Edwards',
-      url: 'https://www.fiatnovum.com',
+      url: siteUrl,
     },
     description: project.summary,
     keywords: [...resolvedTags, ...resolvedSkills.map((s) => s.name)].join(', '),
