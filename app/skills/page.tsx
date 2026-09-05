@@ -29,7 +29,7 @@ export default async function SkillsIndexPage() {
       name: name || "Skill",
       proficiency: proficiency || 0,
       url: `/skills/${skill.slug}`,
-      iconName: iconName || "Code",
+      iconName: iconName || "Ta:Code",
     };
   });
 

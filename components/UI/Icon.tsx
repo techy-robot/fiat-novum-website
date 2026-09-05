@@ -4,12 +4,15 @@ import React, { useMemo } from "react";
 import * as TablerIcons from "@tabler/icons-react";
 import { IconCpu, type IconProps as TablerIconProps } from "@tabler/icons-react";
 
-const iconsRecord = TablerIcons as unknown as Record<string, React.ComponentType<TablerIconProps>>;
+export type IconComponentType = React.ComponentType<TablerIconProps>;
+export type IconLibraryResolver = (iconName: string) => IconComponentType;
+
+const tablerIconsRecord = TablerIcons as unknown as Record<string, IconComponentType>;
 
 /**
- * Synchronously resolves a Tabler icon component by name with a fallback to IconCpu.
+ * Tabler Icons resolver ("ta")
  */
-export function getTablerIcon(iconName?: string): React.ComponentType<TablerIconProps> {
+export function getTablerIcon(iconName?: string): IconComponentType {
   if (!iconName) return IconCpu;
   const cleaned = iconName.trim();
   if (!cleaned) return IconCpu;
@@ -19,7 +22,61 @@ export function getTablerIcon(iconName?: string): React.ComponentType<TablerIcon
     normalized = `Icon${normalized.charAt(0).toUpperCase()}${normalized.slice(1)}`;
   }
 
-  return iconsRecord[normalized] || IconCpu;
+  return tablerIconsRecord[normalized] || IconCpu;
+}
+
+/**
+ * Registry of supported icon library resolvers.
+ * New icon libraries can easily be registered here with their abbreviation.
+ */
+export const iconLibraries: Record<string, IconLibraryResolver> = {
+  ta: getTablerIcon,
+  // Boilerplate: Future icon libraries can be registered here:
+  // lu: getLucideIcon,
+  // fa: getFontAwesomeIcon,
+};
+
+export interface ParsedIconIdentifier {
+  library: string;
+  iconName: string;
+}
+
+/**
+ * Parses an icon identifier into a library abbreviation and an icon name.
+ * Format: "<library>:<iconName>" (e.g. "Ta:Cpu")
+ * If no colon is present, defaults to the "ta" library.
+ */
+export function parseIconIdentifier(rawName?: string): ParsedIconIdentifier {
+  if (!rawName) {
+    return { library: "ta", iconName: "" };
+  }
+
+  const cleaned = rawName.trim();
+  if (!cleaned) {
+    return { library: "ta", iconName: "" };
+  }
+
+  const colonIndex = cleaned.indexOf(":");
+  if (colonIndex !== -1) {
+    return {
+      library: cleaned.slice(0, colonIndex).trim().toLowerCase(),
+      iconName: cleaned.slice(colonIndex + 1).trim(),
+    };
+  }
+
+  return {
+    library: "ta",
+    iconName: cleaned,
+  };
+}
+
+/**
+ * Resolves the icon component from the appropriate library.
+ */
+export function resolveIcon(rawName?: string): IconComponentType {
+  const { library, iconName } = parseIconIdentifier(rawName);
+  const resolver = iconLibraries[library] || iconLibraries.ta;
+  return resolver(iconName) || IconCpu;
 }
 
 export interface IconProps extends TablerIconProps {
@@ -38,7 +95,7 @@ export default function Icon({
   ...restProps
 }: IconProps) {
   const resolvedName = iconName || name;
-  const Component = useMemo(() => getTablerIcon(resolvedName), [resolvedName]);
+  const Component = useMemo(() => resolveIcon(resolvedName), [resolvedName]);
 
   return (
     <Component

@@ -120,7 +120,7 @@ export default async function BlogPostPage({ params }: RouteParams) {
       if (!match) return null;
       return {
         name: match.entry.name || slug,
-        iconName: match.entry.iconName || "Code",
+        iconName: match.entry.iconName || "Ta:Code",
         link: `/skills/${slug}`,
       };
     })

@@ -6,8 +6,8 @@ import { wrapper, inline, block } from '@keystatic/core/content-components';
 
 const iconSchema = {
   iconName: fields.text({
-    label: 'Tabler Icon Name (e.g. Cpu, Zap, Code, Terminal, BrandGithub)',
-    defaultValue: 'Cpu',
+    label: 'Icon Identifier with library abbreviation (e.g. Ta:Cpu, Ta:Zap, Ta:BrandGithub)',
+    defaultValue: 'Ta:Cpu',
   }),
   size: fields.integer({
     label: 'Size (px)',
@@ -223,7 +223,7 @@ export default config({
       schema: {
         name: fields.slug({ name: { label: 'Skill Name' } }),
         proficiency: fields.integer({ label: 'Proficiency Level', validation: {min: 0,max: 10}}),
-        iconName: fields.text({ label: 'Tabler Icon Name (e.g., Cpu, Zap, Code)' }),
+        iconName: fields.text({ label: 'Icon Identifier with library abbreviation (e.g. Ta:Cpu, Ta:Zap, Ta:Code)' }),
         description: fields.text({ label: 'Write Up', multiline: true }),
       },
     }),

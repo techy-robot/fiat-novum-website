@@ -155,8 +155,8 @@ PLASMIC.registerComponent(Icon, {
     iconName: {
       type: "string",
       displayName: "Icon Name",
-      defaultValue: "Cpu",
-      description: "Name of the Tabler icon (e.g. Cpu, Zap, Code, Terminal, BrandGithub)."
+      defaultValue: "Ta:Cpu",
+      description: "Name of the icon with library prefix (e.g. Ta:Cpu, Ta:Zap, Ta:BrandGithub)."
     },
     size: {
       type: "number",
