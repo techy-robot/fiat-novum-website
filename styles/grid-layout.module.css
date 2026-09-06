@@ -1,7 +1,7 @@
 .autoGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 2rem;
+  gap: var(--plasmic-token-size-32, 2rem);
   width: 100%;
   align-items: stretch;
 }
@@ -15,11 +15,11 @@
 .skillsContainer {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: var(--plasmic-token-size-16, 1rem);
   justify-content: center;
   max-width: 900px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: var(--plasmic-token-size-24, 1.5rem) var(--plasmic-token-size-16, 1rem);
 }
 
 .skillIconGlow {

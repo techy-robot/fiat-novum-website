@@ -27,7 +27,7 @@
   top: var(--cursor-glow-y, 0px);
   width: clamp(120px, 18vw, 180px);
   height: clamp(120px, 18vw, 180px);
-  border-radius: 999px;
+  border-radius: var(--radius-full, 9999px);
   pointer-events: none;
   opacity: var(--cursor-glow-opacity, 0);
   transform: translate(-50%, -50%) scale(var(--cursor-glow-scale, 0));
@@ -198,15 +198,15 @@
 /* Styling for the optional completion message container */
 .completionMessageContainer {
   display: block;
-  margin-top: 1.5rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: 12px;
+  margin-top: var(--plasmic-token-size-24, 1.5rem);
+  padding: var(--plasmic-token-size-20, 1.25rem) var(--plasmic-token-size-24, 1.5rem);
+  border-radius: var(--radius-md, 0.75rem);
   background: rgba(var(--brand-rgb, 0, 255, 165), 0.06);
   border: 1px solid rgba(var(--brand-rgb, 0, 255, 165), 0.25);
   box-shadow: 0 4px 20px rgba(var(--brand-rgb, 0, 255, 165), 0.1), inset 0 0 12px rgba(var(--brand-rgb, 0, 255, 165), 0.05);
   backdrop-filter: blur(8px);
   color: var(--plasmic-token-brand-brand-light, #4cecb2);
-  font-size: 0.95rem;
+  font-size: var(--plasmic-token-font-md, 1rem);
   text-shadow: 0 0 8px rgba(var(--brand-rgb, 0, 255, 165), 0.3);
   animation: completionFadeIn 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   width: fit-content;

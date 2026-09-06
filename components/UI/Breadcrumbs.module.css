@@ -2,13 +2,13 @@
   display: inline-flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: 0.5rem;
-  font-size: 1rem;
+  gap: var(--plasmic-token-size-8, 0.5rem);
+  font-size: var(--plasmic-token-font-md, 1rem);
   font-weight: 800;
-  font-family: 'Nunito', Arial, sans-serif;
+  font-family: var(--font-body, 'Nunito', Arial, sans-serif);
   color: var(--plasmic-token-basic-black, #000000);
   margin-bottom: 1.5rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-full, 9999px);
   padding: 0.4rem 1.25rem;
   background-color: var(--plasmic-token-brand-brand, #00ffa5);
   max-width: 100%;

@@ -559,7 +559,7 @@
       "globalContextsFilePath": "plasmic/fiat_novum/PlasmicGlobalContextsProvider.tsx",
       "splitsProviderFilePath": "",
       "styleTokensProviderFilePath": "plasmic/fiat_novum/PlasmicStyleTokensProvider.tsx",
-      "dataTokensFilePath": "plasmic/fiat_novum/plasmic-data-tokens.ts",
+      "dataTokensFilePath": "",
       "projectModuleFilePath": "plasmic/fiat_novum/plasmic.tsx",
       "codeComponents": [
         {
