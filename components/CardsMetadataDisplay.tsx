@@ -127,7 +127,7 @@ function renderSectionItems(section: MetadataSectionData): React.ReactNode {
                 iconName={skill.iconName}
                 size={16}
                 stroke={1.5}
-                color="#000000"
+                color="var(--plasmic-token-basic-black, #000000)"
                 style={{ marginRight: "6px" }}
               />
             ) : undefined

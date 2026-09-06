@@ -25,7 +25,7 @@
   --plasmic-token-font-lg: var(--token-F5EG1UNmgzC2);
   --token-K0B3Pb04HWqq: #ffffff;
   --plasmic-token-basic-container-background: var(--token-K0B3Pb04HWqq);
-  --token-W1ScpvjFaWi_: #1beea1;
+  --token-W1ScpvjFaWi_: #00ffa5;
   --plasmic-token-brand-brand: var(--token-W1ScpvjFaWi_);
   --token-IQ_wlK9jIwE0: Inter;
   --plasmic-token-sans-serif: var(--token-IQ_wlK9jIwE0);
@@ -43,8 +43,8 @@
   --plasmic-token-line-height-lg: var(--token-gMsJhuO52wXc);
   --token-gf_m29KWMSak: var(--token-XIpXw_IJ9XgE);
   --plasmic-token-size-2: var(--token-gf_m29KWMSak);
-  --token-OGkLG1wdrzuq: #34eba8;
-  --plasmic-token-brand-brand-border: var(--token-OGkLG1wdrzuq);
+  --token-OGkLG1wdrzuq: #4cecb2;
+  --plasmic-token-brand-brand-light: var(--token-OGkLG1wdrzuq);
   --token-rwGsqMnzf7tR: var(--token-5_BCl1m_1BrC);
   --plasmic-token-size-10: var(--token-rwGsqMnzf7tR);
   --token-FNlGonEzr_jx: #45abb7;
@@ -79,6 +79,10 @@
   --plasmic-token-2-5: var(--token-5_BCl1m_1BrC);
   --token-TU_RntUqLAxU: 1.25rem;
   --plasmic-token-5: var(--token-TU_RntUqLAxU);
+  --token-wjvfOevD6IG1: #000000;
+  --plasmic-token-basic-black: var(--token-wjvfOevD6IG1);
+  --token-dgxL19X4vcdm: #8b949e;
+  --plasmic-token-basic-text-muted: var(--token-dgxL19X4vcdm);
 }
 
 .plasmic_tokens_77YCnrwhevb2XmBSeMeRKC {

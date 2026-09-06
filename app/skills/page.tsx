@@ -51,7 +51,7 @@ export default async function SkillsIndexPage() {
                   iconName={skill.iconName}
                   size={20} 
                   stroke={1.5} 
-                  color="#000000" 
+                  color="var(--plasmic-token-basic-black, #000000)" 
                   style={{ marginRight: "8px" }}
                 />
               }

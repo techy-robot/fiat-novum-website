@@ -9,7 +9,7 @@
 .metadataLabel {
   font-family: 'tars-mono-rounded', 'tars-mono-smooth', monospace;
   font-size: 0.8rem;
-  color: rgba(0, 255, 165, 0.6);
+  color: var(--plasmic-token-basic-text-muted, #8b949e);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -27,7 +27,7 @@
 .plainValue {
   font-family: 'tars-mono-rounded', 'tars-mono-smooth', monospace;
   font-size: 0.85rem;
-  color: var(--token-FNlGonEzr_jx, #00ffa5);
+  color: var(--plasmic-token-brand-brand, #00ffa5);
   font-weight: 400;
   display: inline-flex;
   align-items: center;
@@ -37,7 +37,7 @@
 .plainLink {
   font-family: 'tars-mono-rounded', 'tars-mono-smooth', monospace;
   font-size: 0.85rem;
-  color: var(--token-FNlGonEzr_jx, #00ffa5);
+  color: var(--plasmic-token-brand-brand, #00ffa5);
   font-weight: 400;
   display: inline-flex;
   align-items: center;

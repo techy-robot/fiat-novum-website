@@ -69,7 +69,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
+      <body className="plasmic_tokens_77YCnrwhevb2XmBSeMeRKC">
         <main>{children}</main>
 
         <footer>

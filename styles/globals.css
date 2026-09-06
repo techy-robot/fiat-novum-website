@@ -1,11 +1,12 @@
 :root {
-  --background: #090d10;
-  --foreground: #00ffa5;
+  --background: var(--plasmic-token-basic-container-background-dark, #090d10);
+  --foreground: var(--plasmic-token-brand-brand, #00ffa5);
+  --brand-rgb: 0, 255, 165;
 }
 
 ::selection {
   background-color: var(--plasmic-token-brand-brand-soft-foreground, var(--token-FNlGonEzr_jx, #45abb7));
-  color: #090d10;
+  color: var(--plasmic-token-basic-container-background-dark, #090d10);
 }
 
 html,

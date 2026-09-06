@@ -23,5 +23,5 @@
 }
 
 .skillIconGlow {
-  filter: drop-shadow(0 0 5px rgba(0, 255, 157, 0.4));
+  filter: drop-shadow(0 0 5px rgba(var(--brand-rgb, 0, 255, 165), 0.4));
 }

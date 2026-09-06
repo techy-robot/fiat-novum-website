@@ -441,6 +441,16 @@
       }
     },
     {
+      "name": "Basic/Black",
+      "type": "color",
+      "value": "#000000",
+      "category": "color",
+      "meta": {
+        "projectId": "77YCnrwhevb2XmBSeMeRKC",
+        "id": "wjvfOevD6IG1"
+      }
+    },
+    {
       "name": "Basic/Border",
       "type": "color",
       "value": "#D1D5DB",
@@ -481,6 +491,16 @@
       }
     },
     {
+      "name": "Basic/Text-Muted",
+      "type": "color",
+      "value": "#8B949E",
+      "category": "color",
+      "meta": {
+        "projectId": "77YCnrwhevb2XmBSeMeRKC",
+        "id": "dgxL19X4vcdm"
+      }
+    },
+    {
       "name": "Basic/Text-Primary",
       "type": "color",
       "value": "#D5D5D5",
@@ -493,7 +513,7 @@
     {
       "name": "Brand/Brand",
       "type": "color",
-      "value": "#1BEEA1",
+      "value": "#00FFA5",
       "category": "color",
       "meta": {
         "projectId": "77YCnrwhevb2XmBSeMeRKC",
@@ -501,9 +521,9 @@
       }
     },
     {
-      "name": "Brand/Brand-Border",
+      "name": "Brand/Brand-Light",
       "type": "color",
-      "value": "#34EBA8",
+      "value": "#4CECB2",
       "category": "color",
       "meta": {
         "projectId": "77YCnrwhevb2XmBSeMeRKC",
