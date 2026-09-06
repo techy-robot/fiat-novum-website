@@ -2,14 +2,14 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--plasmic-token-size-12, 0.75rem);
+  gap: var(--plasmic-token-size-12);
   width: 100%;
 }
 
 .metadataLabel {
-  font-family: var(--font-mono, 'tars-mono-smooth', 'tars-mono-rounded', monospace);
-  font-size: var(--plasmic-token-size-12, 0.75rem);
-  color: var(--plasmic-token-basic-text-muted, #8b949e);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--plasmic-token-size-12);
+  color: var(--plasmic-token-basic-text-muted);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -21,27 +21,27 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--plasmic-token-size-8, 0.5rem);
+  gap: var(--plasmic-token-size-8);
 }
 
 .plainValue {
-  font-family: var(--font-mono, 'tars-mono-smooth', 'tars-mono-rounded', monospace);
-  font-size: var(--plasmic-token-size-12, 0.75rem);
-  color: var(--plasmic-token-brand-brand, #00ffa5);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--plasmic-token-size-12);
+  color: var(--plasmic-token-brand-brand);
   font-weight: 400;
   display: inline-flex;
   align-items: center;
-  gap: var(--plasmic-token-size-4, 0.25rem);
+  gap: var(--plasmic-token-size-4);
 }
 
 .plainLink {
-  font-family: var(--font-mono, 'tars-mono-smooth', 'tars-mono-rounded', monospace);
-  font-size: var(--plasmic-token-size-12, 0.75rem);
-  color: var(--plasmic-token-brand-brand, #00ffa5);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--plasmic-token-size-12);
+  color: var(--plasmic-token-brand-brand);
   font-weight: 400;
   display: inline-flex;
   align-items: center;
-  gap: var(--plasmic-token-size-4, 0.25rem);
+  gap: var(--plasmic-token-size-4);
   text-decoration: none;
   transition: opacity 0.2s ease;
 }

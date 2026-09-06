@@ -1,6 +1,6 @@
 :root {
-  --background: var(--plasmic-token-basic-container-background-dark, #090d10);
-  --foreground: var(--plasmic-token-brand-brand, #00ffa5);
+  --background: var(--plasmic-token-basic-container-background-dark);
+  --foreground: var(--plasmic-token-brand-brand);
   --brand-rgb: 0, 255, 165;
 
   /* Fonts */
@@ -16,8 +16,8 @@
 }
 
 ::selection {
-  background-color: var(--plasmic-token-brand-brand-soft-foreground, var(--token-FNlGonEzr_jx, #45abb7));
-  color: var(--plasmic-token-basic-container-background-dark, #090d10);
+  background-color: var(--plasmic-token-brand-brand-soft-foreground);
+  color: var(--plasmic-token-basic-container-background-dark);
 }
 
 html,

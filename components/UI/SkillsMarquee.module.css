@@ -3,7 +3,7 @@
   width: 100%;
   display: flex;
   grid-column: 1 / -1;
-  padding: var(--plasmic-token-size-16, 1rem) 0;
+  padding: var(--plasmic-token-size-16) 0;
   align-items: center;
 }
 
@@ -17,6 +17,6 @@
 }
 
 .marqueeItem {
-  padding: 0 var(--plasmic-token-size-8, 0.5rem);
+  padding: 0 var(--plasmic-token-size-8);
   display: inline-flex;
 }

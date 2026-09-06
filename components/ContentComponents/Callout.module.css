@@ -3,24 +3,24 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--plasmic-token-size-20, 1.25rem);
-  padding: var(--plasmic-token-size-24, 1.5rem) 1.75rem;
-  margin-top: var(--plasmic-token-size-32, 2rem);
-  margin-bottom: var(--plasmic-token-size-32, 2rem);
-  border-radius: var(--radius-lg, 1rem);
-  background: linear-gradient(135deg, rgba(69, 171, 183, 0.1) 0%, var(--plasmic-token-basic-overlay-background, var(--token-OTSA-Q13NP_q, rgba(15, 22, 27, 0.85))) 100%);
+  gap: var(--plasmic-token-size-20);
+  padding: var(--plasmic-token-size-24) 1.75rem;
+  margin-top: var(--plasmic-token-size-32);
+  margin-bottom: var(--plasmic-token-size-32);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(69, 171, 183, 0.1) 0%, var(--plasmic-token-basic-overlay-background) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 3px solid var(--plasmic-token-brand-brand, var(--token-W1ScpvjFaWi_, #1beea1));
+  border: 3px solid var(--plasmic-token-brand-brand);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), 0 0 16px 0 rgba(27, 238, 161, 0.12);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   max-width: 100%;
   box-sizing: border-box;
-  font-family: var(--font-body, 'Nunito', sans-serif);
+  font-family: var(--font-body, sans-serif);
 }
 
 .callout:hover {
-  border-color: var(--plasmic-token-brand-brand-soft-foreground, var(--token-FNlGonEzr_jx, #45abb7));
+  border-color: var(--plasmic-token-brand-brand-soft-foreground);
   box-shadow: 0 10px 36px 0 rgba(0, 0, 0, 0.45), 0 0 24px 0 rgba(69, 171, 183, 0.25);
 }
 
@@ -39,22 +39,22 @@
 }
 
 .calloutTitle {
-  font-family: var(--font-body, 'Nunito', sans-serif);
+  font-family: var(--font-body, sans-serif);
   font-size: 1.125rem;
   font-weight: 700;
-  color: var(--plasmic-token-basic-text-primary, var(--token-Pr-CQxrq8NsF, #d5d5d5));
+  color: var(--plasmic-token-basic-text-primary);
   margin: 0;
-  line-height: var(--plasmic-token-line-height-md, 1.25);
+  line-height: var(--plasmic-token-line-height-md);
   letter-spacing: -0.01em;
 }
 
 .calloutDescription {
-  font-family: var(--font-body, 'Nunito', sans-serif);
-  font-size: var(--plasmic-token-font-md, 1rem);
+  font-family: var(--font-body, sans-serif);
+  font-size: var(--plasmic-token-font-md);
   font-weight: 400;
-  color: var(--plasmic-token-basic-text-primary, var(--token-Pr-CQxrq8NsF, #d5d5d5));
+  color: var(--plasmic-token-basic-text-primary);
   margin: 0;
-  line-height: var(--plasmic-token-line-height-lg, 1.4);
+  line-height: var(--plasmic-token-line-height-lg);
 }
 
 .calloutAction {

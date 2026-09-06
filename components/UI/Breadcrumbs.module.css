@@ -2,22 +2,22 @@
   display: inline-flex;
   align-items: center;
   flex-wrap: nowrap;
-  gap: var(--plasmic-token-size-8, 0.5rem);
-  font-size: var(--plasmic-token-font-md, 1rem);
+  gap: var(--plasmic-token-size-8);
+  font-size: var(--plasmic-token-font-md);
   font-weight: 800;
-  font-family: var(--font-body, 'Nunito', Arial, sans-serif);
-  color: var(--plasmic-token-basic-black, #000000);
+  font-family: var(--font-body, sans-serif);
+  color: var(--plasmic-token-basic-black);
   margin-bottom: 1.5rem;
-  border-radius: var(--radius-full, 9999px);
+  border-radius: var(--radius-full);
   padding: 0.4rem 1.25rem;
-  background-color: var(--plasmic-token-brand-brand, #00ffa5);
+  background-color: var(--plasmic-token-brand-brand);
   max-width: 100%;
   box-sizing: border-box;
   overflow: hidden;
 }
 
 .breadcrumbsLink {
-  color: var(--plasmic-token-basic-black, #000000);
+  color: var(--plasmic-token-basic-black);
   text-decoration: underline;
   transition: color 0.3s ease, text-decoration-color 0.3s ease;
   white-space: nowrap;
@@ -25,7 +25,7 @@
 }
 
 .breadcrumbsLink:hover {
-  color: var(--plasmic-token-brand-brand-soft-foreground, #45abb7);
+  color: var(--plasmic-token-brand-brand-soft-foreground);
 }
 
 .breadcrumbsSeparator {

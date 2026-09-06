@@ -27,7 +27,7 @@
   top: var(--cursor-glow-y, 0px);
   width: clamp(120px, 18vw, 180px);
   height: clamp(120px, 18vw, 180px);
-  border-radius: var(--radius-full, 9999px);
+  border-radius: var(--radius-full);
   pointer-events: none;
   opacity: var(--cursor-glow-opacity, 0);
   transform: translate(-50%, -50%) scale(var(--cursor-glow-scale, 0));
@@ -107,8 +107,8 @@
 
 .starLink:hover,
 .starLink:focus-visible {
-  color: var(--plasmic-token-brand-brand-soft-foreground, #45abb7);
-  text-decoration-color: var(--plasmic-token-brand-brand-soft-foreground, #45abb7);
+  color: var(--plasmic-token-brand-brand-soft-foreground);
+  text-decoration-color: var(--plasmic-token-brand-brand-soft-foreground);
   outline: none;
 }
 
@@ -127,7 +127,7 @@
   position: absolute;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 0 7px rgba(var(--brand-rgb, 0, 255, 165), 0.45));
+  filter: drop-shadow(0 0 7px rgba(var(--brand-rgb), 0.45));
   transform-origin: center;
 }
 
@@ -152,9 +152,9 @@
 }
 
 .starLinkCollecting {
-  color: var(--plasmic-token-brand-brand-light, #4cecb2);
-  text-decoration-color: var(--plasmic-token-brand-brand-light, #4cecb2);
-  text-shadow: 0 0 12px rgba(var(--brand-rgb, 0, 255, 165), 0.26);
+  color: var(--plasmic-token-brand-brand-light);
+  text-decoration-color: var(--plasmic-token-brand-brand-light);
+  text-shadow: 0 0 12px rgba(var(--brand-rgb), 0.26);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -198,16 +198,16 @@
 /* Styling for the optional completion message container */
 .completionMessageContainer {
   display: block;
-  margin-top: var(--plasmic-token-size-24, 1.5rem);
-  padding: var(--plasmic-token-size-20, 1.25rem) var(--plasmic-token-size-24, 1.5rem);
-  border-radius: var(--radius-md, 0.75rem);
-  background: rgba(var(--brand-rgb, 0, 255, 165), 0.06);
-  border: 1px solid rgba(var(--brand-rgb, 0, 255, 165), 0.25);
-  box-shadow: 0 4px 20px rgba(var(--brand-rgb, 0, 255, 165), 0.1), inset 0 0 12px rgba(var(--brand-rgb, 0, 255, 165), 0.05);
+  margin-top: var(--plasmic-token-size-24);
+  padding: var(--plasmic-token-size-20) var(--plasmic-token-size-24);
+  border-radius: var(--radius-md);
+  background: rgba(var(--brand-rgb), 0.06);
+  border: 1px solid rgba(var(--brand-rgb), 0.25);
+  box-shadow: 0 4px 20px rgba(var(--brand-rgb), 0.1), inset 0 0 12px rgba(var(--brand-rgb), 0.05);
   backdrop-filter: blur(8px);
-  color: var(--plasmic-token-brand-brand-light, #4cecb2);
-  font-size: var(--plasmic-token-font-md, 1rem);
-  text-shadow: 0 0 8px rgba(var(--brand-rgb, 0, 255, 165), 0.3);
+  color: var(--plasmic-token-brand-brand-light);
+  font-size: var(--plasmic-token-font-md);
+  text-shadow: 0 0 8px rgba(var(--brand-rgb), 0.3);
   animation: completionFadeIn 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   width: fit-content;
   box-sizing: border-box;
