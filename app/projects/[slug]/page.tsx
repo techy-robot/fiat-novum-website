@@ -128,7 +128,7 @@ export default async function ProjectPostPage({ params }: RouteParams) {
               minWidth: 0,
             }}
           >
-            <MDXRemote source={mdxContentStr} components={mdxComponents} />
+            <MDXRemote source={mdxContentStr} components={mdxComponents} options={{ blockJS: false }} />
           </article>
         }
       />

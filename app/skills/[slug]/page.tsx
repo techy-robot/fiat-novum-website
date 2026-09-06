@@ -65,7 +65,7 @@ export default async function SkillPage({ params }: RouteParams) {
             minWidth: 0,
           }}
         >
-          <MDXRemote source={descriptionStr} components={mdxComponents} />
+          <MDXRemote source={descriptionStr} components={mdxComponents} options={{ blockJS: false }} />
         </article>
       } 
     />

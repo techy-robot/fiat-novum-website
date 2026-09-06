@@ -144,7 +144,7 @@ export default async function BlogPostPage({ params }: RouteParams) {
               minWidth: 0,
             }}
           >
-            <MDXRemote source={mdxContentStr} components={mdxComponents} />
+            <MDXRemote source={mdxContentStr} components={mdxComponents} options={{ blockJS: false }} />
           </article>
         }
       />

@@ -88,7 +88,7 @@ export default async function Page() {
         projects={featuredProjectsSlot} 
         aboutTitle={aboutTitle}
         aboutAvatar={aboutAvatar}
-        aboutContent={aboutContentStr ? <MDXRemote source={aboutContentStr} components={mdxComponents} /> : null}
+        aboutContent={aboutContentStr ? <MDXRemote source={aboutContentStr} components={mdxComponents} options={{ blockJS: false }} /> : null}
       />
       <Analytics />
     </>
