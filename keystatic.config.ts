@@ -52,6 +52,57 @@ const uiButtonSchema = {
   }),
 };
 
+const internalLinkSchema = {
+  target: fields.conditional(
+    fields.select({
+      label: 'Target Type',
+      description: 'Choose whether to link to a project, blog post, skill, or custom URL',
+      options: [
+        { label: 'Project', value: 'project' },
+        { label: 'Blog Post', value: 'post' },
+        { label: 'Skill', value: 'skill' },
+        { label: 'Custom URL / Path', value: 'url' },
+      ],
+      defaultValue: 'project',
+    }),
+    {
+      project: fields.relationship({
+        label: 'Select Project',
+        collection: 'projects',
+        validation: { isRequired: true },
+      }),
+      post: fields.relationship({
+        label: 'Select Blog Post',
+        collection: 'posts',
+        validation: { isRequired: true },
+      }),
+      skill: fields.relationship({
+        label: 'Select Skill',
+        collection: 'skills',
+        validation: { isRequired: true },
+      }),
+      url: fields.text({
+        label: 'Destination URL (e.g. /about, /contact)',
+        defaultValue: '',
+        validation: { isRequired: true },
+      }),
+    }
+  ),
+  text: fields.text({
+    label: 'Link Text / Label (optional)',
+    description: 'Custom text to display. If left blank, it will show the target title or name.',
+    defaultValue: '',
+  }),
+  variant: fields.select({
+    label: 'Visual Style',
+    options: [
+      { label: 'Inline Link', value: 'inline' },
+      { label: 'UiButton', value: 'button' },
+    ],
+    defaultValue: 'inline',
+  }),
+};
+
 const componentBlocks = {
   callout: wrapper({
     label: 'Callout',
@@ -79,6 +130,10 @@ const componentBlocks = {
   button: block({
     label: 'UI Button (Block)',
     schema: uiButtonSchema,
+  }),
+  InternalLink: inline({
+    label: 'Internal Link',
+    schema: internalLinkSchema,
   }),
 };
 
