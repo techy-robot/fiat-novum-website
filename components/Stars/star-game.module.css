@@ -74,7 +74,7 @@
   place-items: center;
   opacity: 0.95;
   animation-name: twinklingStarPulse;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);;
   animation-iteration-count: infinite;
 }
 
