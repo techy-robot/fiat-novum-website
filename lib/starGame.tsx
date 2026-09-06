@@ -36,17 +36,38 @@ export function distanceBetween(a: { x: number; y: number }, b: { x: number; y: 
 }
 
 /**
- * Turn a string into a deterministic unsigned hash.
- * Stars use the result to derive stable motion variation from their ids.
+ * Turn a string into a deterministic unsigned 32-bit hash.
+ * Stars and layouts use the result to derive stable motion and placement variation from IDs.
+ *
+ * Algorithm Breakdown:
+ * 1. Polynomial Rolling Hash (DJB2 / Java `String.hashCode` 31x multiplier):
+ *    - Iterates character-by-character: `hash = (hash * 31 + charCode) >>> 0`.
+ *    - Produces a fast, deterministic base integer from arbitrary string keys (coordinates,
+ *      collection IDs, etc.).
+ *
+ * 2. Avalanche Mixing Step (MurmurHash3 / SplitMix32 `fmix32` bit mixer):
+ *    - Problem: Sequential IDs like "star-0", "star-1", or nearby grid coordinates
+ *      differ by only 1-2 bits in their ASCII values. Plain polynomial hashes on such inputs
+ *      produce clustered or monotonically incrementing values, which causes visible grouping
+ *      or synchronous animations when taking small modulo operations (e.g., `hash % 97`).
+ *    - Solution: Two rounds of XOR-shift folding (`^ (hash >>> 16)`, `^ (hash >>> 13)`) combined
+ *      with 32-bit integer multiplications (`Math.imul`) using large odd prime constants
+ *      (0x85ebca6b, 0xc2b2ae35). This diffuses single-bit input differences across the entire
+ *      32-bit integer space (avalanche effect).
+ *    - The final unsigned zero-fill right shift (`>>> 0`) guarantees a positive 32-bit uint [0, 2^32 - 1].
  */
 export function hashString(value: string) {
   let hash = 0;
 
+  // Step 1: Accumulate characters into a 32-bit integer with 31x prime multiplier
   for (let i = 0; i < value.length; i += 1) {
     hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
   }
 
-  return hash;
+  // Step 2: MurmurHash3 fmix32 finalizer to avalanche bits and eliminate clustering for sequential IDs
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return (hash ^ (hash >>> 16)) >>> 0;
 }
 
 /** Convert viewport coordinates into the star's local parent coordinates. */

@@ -74,7 +74,7 @@
   place-items: center;
   opacity: 0.95;
   animation-name: twinklingStarPulse;
-  animation-timing-function: ease-in-out;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   animation-iteration-count: infinite;
 }
 
@@ -162,18 +162,24 @@
   .starLink::before {
     transition: none;
   }
+
+  .twinklingStarPulse {
+    animation: none;
+  }
 }
 
 @keyframes twinklingStarPulse {
   0%,
   100% {
-    opacity: 0.72;
-    transform: scale(0.88);
+    opacity: 0.6;
+    transform: scale(0.85);
+    filter: drop-shadow(0 0 4px rgba(0, 255, 157, 0.2));
   }
 
   50% {
     opacity: 1;
-    transform: scale(1.08);
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 10px rgba(0, 255, 157, 0.65));
   }
 }
 

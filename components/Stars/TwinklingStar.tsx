@@ -236,8 +236,33 @@ function TwinklingStarShell({
 /* eslint-enable @typescript-eslint/no-unused-vars */
   if (isGone) return null;
 
+  const starId = useStableStarId(collectionId, x, y);
+  const motionSeed = React.useMemo(() => hashString(starId), [starId]);
+
+  // Desynchronize star animations deterministically using the star's unique ID:
+  //
+  // 1. Motion Seed:
+  //    - Derived from `hashString(starId)`. Guarantees identical parameters across re-renders
+  //      without client-only Math.random() (avoiding SSR hydration mismatches).
+  //
+  // 2. Duration Variance (Tempo):
+  //    - Bit-shift `(motionSeed >>> 3)` extracts bits independent of the phase modulo below.
+  //    - `% 41 - 20` creates a symmetric integer spread [-20, +20].
+  //    - Dividing by 50 produces an offset range of [-0.40s, +0.40s] applied to the base duration (~2.7s),
+  //      giving each star a natural breathing speed clamped safely at Math.max(1.8s).
+  //
+  // 3. Phase Stagger (Negative Delay):
+  //    - Modulo with prime 97 yields a uniform fractional cycle position `phaseFraction` in [0, 1).
+  //    - Multiplying by cycle duration and applying a negative delay (`-phaseFraction * resolvedDuration`)
+  //      shifts the CSS animation start time into the past. Every star appears already mid-twinkle
+  //      on first render with zero pop-in delay or synchronized pulsing.
+  const durationVariance = (((motionSeed >>> 3) % 41) - 20) / 50;
+  const resolvedDuration = Math.max(1.8, Number(((twinkleDuration ?? DEFAULTS.twinkleDuration) + durationVariance).toFixed(2)));
+  const phaseFraction = (motionSeed % 97) / 97;
+  const resolvedDelay = Number(((twinkleDelay ?? 0) - phaseFraction * resolvedDuration).toFixed(2));
+
   const inlineStyle = getStarShellStyle(x, y, size, style);
-  const collectionVisibility = collectionId && !isReady ? "hidden" : "visible";
+  const collectionVisibility = starId && !isReady ? "hidden" : "visible";
   const animationProps = controls ? { animate: controls } : {};
 
   return (
@@ -251,7 +276,7 @@ function TwinklingStarShell({
       {...(rest as React.ComponentPropsWithoutRef<typeof motion.span>)}
     >
       <span className={styles.twinklingStarGlyph} style={getStarGlyphStyle(size)}>
-        <TwinklingStarGlyph size={size} twinkleDuration={twinkleDuration} twinkleDelay={twinkleDelay} color={color} isCollected={isCollected} />
+        <TwinklingStarGlyph size={size} twinkleDuration={resolvedDuration} twinkleDelay={resolvedDelay} color={color} isCollected={isCollected} />
       </span>
     </motion.span>
   );
