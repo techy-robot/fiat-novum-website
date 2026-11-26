@@ -62,6 +62,7 @@ import {
 } from "@plasmicapp/host";
 
 import PageSupportCustomHeader from "../../PageSupport/PageSupportCustomHeader"; // plasmic-import: lVLsklxwqNh2/component
+import UiButton from "../../UI/UiButton"; // plasmic-import: bCv3rmLWmiVO/component
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/styleTokensProvider
 
@@ -83,8 +84,9 @@ export const PlasmicPageSupport404__ArgProps = new Array<ArgPropType>();
 export type PlasmicPageSupport404__OverridesType = {
   root?: Flex__<"div">;
   pageSupportCustomHeader?: Flex__<typeof PageSupportCustomHeader>;
-  text?: Flex__<"div">;
-  back?: Flex__<"a"> & Partial<LinkProps>;
+  freeBox?: Flex__<"div">;
+  link?: Flex__<"a"> & Partial<LinkProps>;
+  homeButton?: Flex__<typeof UiButton>;
 };
 
 export interface DefaultPageSupport404Props {
@@ -154,34 +156,74 @@ function PlasmicPageSupport404__RenderFunc(props: {
       />
 
       <div
-        data-plasmic-name={"text"}
-        data-plasmic-override={overrides.text}
-        className={classNames("all", "__wab_text", sty.text)}
+        data-plasmic-name={"freeBox"}
+        data-plasmic-override={overrides.freeBox}
+        className={classNames("all", sty.freeBox)}
       >
-        {
-          "404\nUh oh, looks like you ran into some wild unicyclers!\nWe couldn't find what you were looking for"
-        }
+        <div className={classNames("all", "__wab_text", sty.text__hwR6P)}>
+          <React.Fragment>
+            <span
+              className={
+                "plasmic_default__all plasmic_default__span plasmic_default__span__77YCn"
+              }
+              style={{ fontStyle: "italic" }}
+            >
+              {"404 Non inventum"}
+            </span>
+          </React.Fragment>
+        </div>
+        <div className={classNames("all", "__wab_text", sty.text__dbMzY)}>
+          <React.Fragment>
+            <React.Fragment>
+              {"We couldn't find this page. Time to "}
+            </React.Fragment>
+            {
+              <PlasmicLink__
+                data-plasmic-name={"link"}
+                data-plasmic-override={overrides.link}
+                className={classNames(
+                  "all",
+                  "a",
+                  "a__77YCn",
+                  "__wab_text",
+                  "plasmic_default__inline",
+                  sty.link
+                )}
+                component={Link}
+                href={
+                  "https://github.com/techy-robot/fiat-novum-website/commits/main/"
+                }
+                legacyBehavior={false}
+                platform={"nextjs"}
+              >
+                {"blame git"}
+              </PlasmicLink__>
+            }
+            <React.Fragment>{""}</React.Fragment>
+          </React.Fragment>
+        </div>
+        <UiButton
+          data-plasmic-name={"homeButton"}
+          data-plasmic-override={overrides.homeButton}
+          className={classNames("__wab_instance", sty.homeButton)}
+          label={
+            <div className={classNames("all", "__wab_text", sty.text__ww4AL)}>
+              {"\u21a9Home"}
+            </div>
+          }
+          linkTo={`/`}
+        />
       </div>
-      <PlasmicLink__
-        data-plasmic-name={"back"}
-        data-plasmic-override={overrides.back}
-        className={classNames("all", "a", "a__77YCn", "__wab_text", sty.back)}
-        component={Link}
-        href={`/`}
-        legacyBehavior={false}
-        platform={"nextjs"}
-      >
-        {"\u21a9Back"}
-      </PlasmicLink__>
     </div>
   ) as React.ReactElement | null;
 }
 
 const PlasmicDescendants = {
-  root: ["root", "pageSupportCustomHeader", "text", "back"],
+  root: ["root", "pageSupportCustomHeader", "freeBox", "link", "homeButton"],
   pageSupportCustomHeader: ["pageSupportCustomHeader"],
-  text: ["text"],
-  back: ["back"]
+  freeBox: ["freeBox", "link", "homeButton"],
+  link: ["link"],
+  homeButton: ["homeButton"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -189,8 +231,9 @@ type DescendantsType<T extends NodeNameType> =
 type NodeDefaultElementType = {
   root: "div";
   pageSupportCustomHeader: typeof PageSupportCustomHeader;
-  text: "div";
-  back: "a";
+  freeBox: "div";
+  link: "a";
+  homeButton: typeof UiButton;
 };
 
 type ReservedPropsType = "variants" | "args" | "overrides";
@@ -256,8 +299,9 @@ export const PlasmicPageSupport404 = Object.assign(
   {
     // Helper components rendering sub-elements
     pageSupportCustomHeader: makeNodeComponent("pageSupportCustomHeader"),
-    text: makeNodeComponent("text"),
-    back: makeNodeComponent("back"),
+    freeBox: makeNodeComponent("freeBox"),
+    link: makeNodeComponent("link"),
+    homeButton: makeNodeComponent("homeButton"),
 
     // Metadata about props expected for PlasmicPageSupport404
     internalVariantProps: PlasmicPageSupport404__VariantProps,
