@@ -4,10 +4,8 @@ import React from "react";
 import { starGame } from "@/lib/starGame";
 import UiButton, { UiButtonProps } from "@/components/UI/UiButton";
 
-export interface ResetStarGameButtonProps extends Omit<UiButtonProps, "onClick"> {
+export interface ResetStarGameButtonProps extends UiButtonProps {
   text?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onClick?: (event: any) => void;
 }
 
 export default function ResetStarGameButton({
@@ -17,11 +15,17 @@ export default function ResetStarGameButton({
   ...props
 }: ResetStarGameButtonProps) {
   const handleClick = React.useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (event: any) => {
+    (event: unknown) => {
       onClick?.(event);
 
-      if (event && event.defaultPrevented) return;
+      if (
+        typeof event === "object" &&
+        event !== null &&
+        "defaultPrevented" in event &&
+        event.defaultPrevented
+      ) {
+        return;
+      }
 
       starGame.reset();
     },
