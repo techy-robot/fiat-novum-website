@@ -455,24 +455,6 @@
           }
         },
         {
-          "id": "f7_eeq1__cMs",
-          "name": "_404",
-          "type": "managed",
-          "projectId": "77YCnrwhevb2XmBSeMeRKC",
-          "renderModuleFilePath": "plasmic/fiat_novum/Plasmic_404.tsx",
-          "importSpec": {
-            "modulePath": "../app/not-found.tsx"
-          },
-          "cssFilePath": "plasmic/fiat_novum/Plasmic_404.module.css",
-          "scheme": "blackbox",
-          "componentType": "page",
-          "path": "/404",
-          "rsc": {
-            "serverModulePath": "plasmic/fiat_novum/Plasmic_404Server.tsx",
-            "clientModulePath": "../app/not-found.tsx"
-          }
-        },
-        {
           "id": "i4Mn9_jiO7iS",
           "name": "Projects",
           "type": "managed",
@@ -489,6 +471,19 @@
             "serverModulePath": "plasmic/fiat_novum/PlasmicProjectsServer.tsx",
             "clientModulePath": "../app/projects/page-client.tsx"
           }
+        },
+        {
+          "id": "f7_eeq1__cMs",
+          "name": "PageSupport404",
+          "type": "managed",
+          "projectId": "77YCnrwhevb2XmBSeMeRKC",
+          "renderModuleFilePath": "plasmic/fiat_novum/PlasmicPageSupport404.tsx",
+          "importSpec": {
+            "modulePath": "PageSupport/PageSupport404.tsx"
+          },
+          "cssFilePath": "plasmic/fiat_novum/PlasmicPageSupport404.module.css",
+          "scheme": "blackbox",
+          "componentType": "component"
         }
       ],
       "icons": [

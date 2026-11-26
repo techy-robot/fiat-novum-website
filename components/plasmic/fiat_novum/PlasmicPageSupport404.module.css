@@ -28,18 +28,7 @@
   background: var(--token-W1ScpvjFaWi_);
   color: var(--token-GVsoIpJlGJFU);
   font-weight: 700;
-  border-radius: 5px;
+  border-radius: var(--token-jww9uefw8JJ1);
   margin: 10px;
-  border: 1px solid var(--token-W1ScpvjFaWi_);
-}
-.pageSupportCustomFooter:global(.__wab_instance) {
-  max-width: 100%;
-  flex-shrink: 1;
-  left: auto;
-  top: auto;
-  z-index: 1;
-  position: relative;
-  align-self: baseline;
-  height: 100%;
-  min-height: 0;
+  border: var(--token-KCyQ8PYHLGr-) solid var(--token-W1ScpvjFaWi_);
 }
