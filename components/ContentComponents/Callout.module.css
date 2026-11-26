@@ -8,11 +8,17 @@
   margin-top: var(--plasmic-token-size-32);
   margin-bottom: var(--plasmic-token-size-32);
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, rgba(69, 171, 183, 0.1) 0%, var(--plasmic-token-basic-overlay-background) 100%);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--plasmic-token-brand-brand-soft-foreground) 10%, transparent) 0%,
+    var(--plasmic-token-basic-overlay-background) 100%
+  );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 3px solid var(--plasmic-token-brand-brand);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), 0 0 16px 0 rgba(27, 238, 161, 0.12);
+  box-shadow:
+    0 8px 32px 0 color-mix(in srgb, var(--plasmic-token-basic-black) 37%, transparent),
+    0 0 16px 0 color-mix(in srgb, var(--plasmic-token-brand-brand) 12%, transparent);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   max-width: 100%;
   box-sizing: border-box;
@@ -21,7 +27,9 @@
 
 .callout:hover {
   border-color: var(--plasmic-token-brand-brand-soft-foreground);
-  box-shadow: 0 10px 36px 0 rgba(0, 0, 0, 0.45), 0 0 24px 0 rgba(69, 171, 183, 0.25);
+  box-shadow:
+    0 10px 36px 0 color-mix(in srgb, var(--plasmic-token-basic-black) 45%, transparent),
+    0 0 24px 0 color-mix(in srgb, var(--plasmic-token-brand-brand-soft-foreground) 25%, transparent);
 }
 
 @media (min-width: 640px) {

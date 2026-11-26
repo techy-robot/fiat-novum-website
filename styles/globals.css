@@ -1,7 +1,6 @@
 :root {
   --background: var(--plasmic-token-basic-container-background-dark);
   --foreground: var(--plasmic-token-brand-brand);
-  --brand-rgb: 0, 255, 165;
 
   /* Fonts */
   --font-body: Nunito, sans-serif;

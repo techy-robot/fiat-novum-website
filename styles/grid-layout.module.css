@@ -23,5 +23,5 @@
 }
 
 .skillIconGlow {
-  filter: drop-shadow(0 0 5px rgba(var(--brand-rgb), 0.4));
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--plasmic-token-brand-brand) 40%, transparent));
 }
