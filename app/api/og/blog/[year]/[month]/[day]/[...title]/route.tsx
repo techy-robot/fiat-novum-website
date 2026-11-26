@@ -34,7 +34,8 @@ export async function GET(request: NextRequest) {
     console.warn('Could not load custom fonts, falling back to system defaults:', error);
   }
 
-  const MINT_GREEN = '#00f59b';
+  const MINT_GREEN = '#00FFA5';
+  const BRAND_SOFT = '#45ABB7';
   const DEEP_BLACK = '#000000';
 
   // Construct the fonts array for Satori based on what successfully loaded
@@ -130,7 +131,7 @@ export async function GET(request: NextRequest) {
             flex: 1,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundImage: `linear-gradient(to bottom, ${DEEP_BLACK} 0%, ${MINT_GREEN} 65%, #00b370 100%)`,
+            backgroundImage: `linear-gradient(to bottom, ${DEEP_BLACK} 0%, ${MINT_GREEN} 65%, ${BRAND_SOFT} 100%)`,
             padding: '0 80px',
           }}
         >
