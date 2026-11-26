@@ -8,7 +8,8 @@ const nextConfig = {
     '@plasmicapp/loader-nextjs',
     '@plasmicapp/host',
   ],
-  experimental: { 
+  agentRules: false,
+  experimental: {
     reactDebugChannel: false, /** MUST DISABLE FOR PLASMIC TO LOAD */
     optimizePackageImports: ['@tabler/icons-react'],
   },
