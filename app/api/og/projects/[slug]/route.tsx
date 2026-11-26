@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
             style={{
               display: 'flex',
               flexDirection: 'column',
-              border: `3px solid ${MINT_GREEN}`,
+              border: `4px solid ${MINT_GREEN}`,
               padding: '6px 16px',
               borderRadius: '6px',
               fontFamily: tarsBuffer ? 'TarsMono' : 'monospace',

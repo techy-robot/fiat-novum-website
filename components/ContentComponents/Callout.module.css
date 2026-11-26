@@ -7,15 +7,13 @@
   padding: var(--plasmic-token-size-24) 1.75rem;
   margin-top: var(--plasmic-token-size-32);
   margin-bottom: var(--plasmic-token-size-32);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--plasmic-token-brand-brand-soft-foreground) 10%, transparent) 0%,
-    var(--plasmic-token-basic-overlay-background) 100%
-  );
+  border-radius: var(--plasmic-token-radius-lg);
+  background: linear-gradient(135deg,
+      color-mix(in srgb, var(--plasmic-token-brand-brand-soft-foreground) 10%, transparent) 0%,
+      var(--plasmic-token-basic-overlay-background) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 3px solid var(--plasmic-token-brand-brand);
+  border: var(--plasmic-token-border-width) solid var(--plasmic-token-brand-brand);
   box-shadow:
     0 8px 32px 0 color-mix(in srgb, var(--plasmic-token-basic-black) 37%, transparent),
     0 0 16px 0 color-mix(in srgb, var(--plasmic-token-brand-brand) 12%, transparent);
@@ -70,4 +68,3 @@
   align-items: center;
   flex-shrink: 0;
 }
-

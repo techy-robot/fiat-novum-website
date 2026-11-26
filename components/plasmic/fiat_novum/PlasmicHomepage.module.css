@@ -248,9 +248,9 @@
   width: 50%;
   min-height: 0;
   -webkit-backdrop-filter: blur(15px);
-  border-radius: 10px;
+  border-radius: var(--token-Vnp28_glErJt);
   padding: 8px;
-  border: 5px solid #ffffff80;
+  border: var(--token-KCyQ8PYHLGr-) solid #ffffff80;
 }
 @media (max-width: 640px) {
   .freeBox__dvF3Y {
@@ -472,7 +472,7 @@
   -webkit-transition-property: all;
   -webkit-transition-timing-function: ease-in-out;
   -webkit-transition-duration: 0.3s;
-  border-radius: 5px;
+  border-radius: var(--token-jww9uefw8JJ1);
   margin: 10px;
   border: 0px solid var(--token-W1ScpvjFaWi_);
 }

@@ -8,7 +8,7 @@
   font-family: var(--font-body, sans-serif);
   color: var(--plasmic-token-basic-black);
   margin-bottom: 1.5rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--plasmic-token-radius-full);
   padding: 0.4rem 1.25rem;
   background-color: var(--plasmic-token-brand-brand);
   max-width: 100%;
@@ -41,4 +41,3 @@
   min-width: 0;
   flex-shrink: 1;
 }
-

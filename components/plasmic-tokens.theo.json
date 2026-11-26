@@ -931,6 +931,16 @@
       }
     },
     {
+      "name": "border-width",
+      "type": "spacing",
+      "value": "4px",
+      "category": "spacing",
+      "meta": {
+        "projectId": "77YCnrwhevb2XmBSeMeRKC",
+        "id": "KCyQ8PYHLGr-"
+      }
+    },
+    {
       "name": "cyan-100",
       "type": "color",
       "value": "#CFFAFE",
@@ -2138,6 +2148,46 @@
       "meta": {
         "projectId": "5ZtnypMovRHeeP3YTdPCYL",
         "id": "SGsAJ0KBbWhv"
+      }
+    },
+    {
+      "name": "radius-full",
+      "type": "spacing",
+      "value": "9999px",
+      "category": "spacing",
+      "meta": {
+        "projectId": "77YCnrwhevb2XmBSeMeRKC",
+        "id": "__KWzNKQssJD"
+      }
+    },
+    {
+      "name": "radius-lg",
+      "type": "spacing",
+      "value": "1rem",
+      "category": "spacing",
+      "meta": {
+        "projectId": "77YCnrwhevb2XmBSeMeRKC",
+        "id": "CuCxm_7nmeX6"
+      }
+    },
+    {
+      "name": "radius-md",
+      "type": "spacing",
+      "value": "0.75rem",
+      "category": "spacing",
+      "meta": {
+        "projectId": "77YCnrwhevb2XmBSeMeRKC",
+        "id": "Vnp28_glErJt"
+      }
+    },
+    {
+      "name": "radius-sm",
+      "type": "spacing",
+      "value": "0.375rem",
+      "category": "spacing",
+      "meta": {
+        "projectId": "77YCnrwhevb2XmBSeMeRKC",
+        "id": "jww9uefw8JJ1"
       }
     },
     {

@@ -83,6 +83,16 @@
   --plasmic-token-basic-black: var(--token-wjvfOevD6IG1);
   --token-dgxL19X4vcdm: #8b949e;
   --plasmic-token-basic-text-muted: var(--token-dgxL19X4vcdm);
+  --token-__KWzNKQssJD: 9999px;
+  --plasmic-token-radius-full: var(--token-__KWzNKQssJD);
+  --token-jww9uefw8JJ1: 0.375rem;
+  --plasmic-token-radius-sm: var(--token-jww9uefw8JJ1);
+  --token-Vnp28_glErJt: 0.75rem;
+  --plasmic-token-radius-md: var(--token-Vnp28_glErJt);
+  --token-CuCxm_7nmeX6: 1rem;
+  --plasmic-token-radius-lg: var(--token-CuCxm_7nmeX6);
+  --token-KCyQ8PYHLGr-: 4px;
+  --plasmic-token-border-width: var(--token-KCyQ8PYHLGr-);
 }
 
 .plasmic_tokens_77YCnrwhevb2XmBSeMeRKC {

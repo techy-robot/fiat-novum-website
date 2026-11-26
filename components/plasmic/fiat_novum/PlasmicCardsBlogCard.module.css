@@ -14,8 +14,8 @@
   -webkit-transition-property: all;
   -webkit-transition-timing-function: ease-in-out;
   -webkit-transition-duration: 0.3s;
-  border-radius: 15px;
-  border: 5px solid var(--token-W1ScpvjFaWi_);
+  border-radius: var(--token-CuCxm_7nmeX6);
+  border: var(--token-KCyQ8PYHLGr-) solid var(--token-W1ScpvjFaWi_);
 }
 .root:hover:hover {
   border-color: var(--token-FNlGonEzr_jx);
@@ -27,7 +27,8 @@
   object-position: 50% 50%;
   flex-shrink: 1;
   aspect-ratio: 2/1;
-  border-radius: 10px 10px 0px 0px;
+  border-top-left-radius: var(--token-Vnp28_glErJt);
+  border-top-right-radius: var(--token-Vnp28_glErJt);
 }
 .img > picture > img {
   object-fit: cover;
