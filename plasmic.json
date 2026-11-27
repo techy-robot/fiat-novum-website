@@ -27236,6 +27236,9 @@
   },
   "wrapPagesWithGlobalContexts": true,
   "preserveJsImportExtensions": false,
+  "fontOpts": {
+    "scheme": "none"
+  },
   "nextjsConfig": {
     "pagesDir": "../app"
   },
