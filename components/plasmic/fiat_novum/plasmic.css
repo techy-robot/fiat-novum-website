@@ -261,6 +261,7 @@
   --mixin-PnxogivZnC3u_white-space: pre-wrap;
   --mixin-daYpu-Thv4Ul_white-space: pre-wrap;
   --mixin-j_TU2kf3jvNa_white-space: pre-wrap;
+  --mixin--m9YY3vb7x0o_white-space: pre-wrap;
 }
 
 .plasmic_mixins {
@@ -1032,4 +1033,11 @@ a:where(.root_reset_77YCnrwhevb2XmBSeMeRKC.a__77YCn):focus-visible-within,
   a:focus-visible-within,
 :where(.root_reset_77YCnrwhevb2XmBSeMeRKC_tags) a:focus-visible-within,
 a:where(.root_reset_77YCnrwhevb2XmBSeMeRKC_tags):focus-visible-within {
+}
+
+:where(.root_reset_77YCnrwhevb2XmBSeMeRKC) b:where(.b__77YCn),
+b:where(.root_reset_77YCnrwhevb2XmBSeMeRKC.b__77YCn),
+:where(.root_reset_77YCnrwhevb2XmBSeMeRKC .__wab_expr_html_text) b,
+:where(.root_reset_77YCnrwhevb2XmBSeMeRKC_tags) b,
+b:where(.root_reset_77YCnrwhevb2XmBSeMeRKC_tags) {
 }
