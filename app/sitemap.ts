@@ -29,19 +29,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const projects = await reader.collections.projects.all();
     const skills = await reader.collections.skills.all();
 
-    blogRoutes = posts.map((post) => {
-        // Safely parse date if it exists in frontmatter schema
-        const lastMod = post.entry.publishDate 
-        ? new Date(post.entry.publishDate) 
-        : new Date();
+    blogRoutes = posts
+        .filter((post) => Boolean(post.entry.publishDate))
+        .map((post) => {
+            const [year, month, day] = post.entry.publishDate!.split('-');
+            const lastMod = new Date(post.entry.publishDate!);
 
-        return {
-        url: `${baseUrl}/blog/${post.slug}`,
-        lastModified: lastMod,
-        changeFrequency: 'monthly' as const,
-        priority: 0.6,
-        };
-    });
+            return {
+                url: `${baseUrl}/blog/${year}/${month}/${day}/${post.slug}`,
+                lastModified: lastMod,
+                changeFrequency: 'monthly' as const,
+                priority: 0.6,
+            };
+        });
 
     projectsRoutes = projects.map((project) => ({
         url: `${baseUrl}/projects/${project.slug}`,
