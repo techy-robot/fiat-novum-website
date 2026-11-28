@@ -9,11 +9,12 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "@keystatic/core": "^0.5.50",
+    "@keystatic/core": "^0.6.0",
     "@keystatic/next": "^5.0.4",
     "@markdoc/markdoc": "^0.5.7",
-    "@plasmicapp/loader-nextjs": "^2.0.8",
-    "@plasmicapp/react-web": "^1.0.15",
+    "@plasmicapp/host": "^1.0.124",
+    "@plasmicapp/loader-nextjs": "^2.0.18",
+    "@plasmicapp/react-web": "^1.0.26",
     "@plasmicpkgs/cms": "^0.0.22",
     "@plasmicpkgs/plasmic-cms": "^0.0.313",
     "@plasmicpkgs/plasmic-embed-css": "^0.1.238",
@@ -41,7 +42,7 @@
     "framer-motion": "^12.40.0",
     "gray-matter": "^4.0.3",
     "jquery": "^4.0.0",
-    "next": "^15.1.0",
+    "next": "^16.3.4",
     "next-mdx-remote": "^6.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -54,13 +55,15 @@
     "@types/node": "^20",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "eslint": "^8",
-    "eslint-config-next": "^15.1.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
     "postcss-flexbugs-fixes": "^5.0.2",
     "postcss-preset-env": "^11.3.1",
     "typescript": "^5"
   },
   "overrides": {
-    "@react-stately/combobox": "^3.14.0"
+    "@react-stately/combobox": "^3.14.0",
+    "@plasmicapp/host": "$@plasmicapp/host",
+    "@plasmicapp/react-web": "$@plasmicapp/react-web"
   }
 }

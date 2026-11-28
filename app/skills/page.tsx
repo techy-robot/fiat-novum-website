@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { createReader } from '@keystatic/core/reader';
 import keystaticConfig from '@/keystatic.config'; 
-import DynamicIcon from '@/components/UI/DynamicIcon';
+import Icon from '@/components/UI/Icon';
 
 // Import components
 import { ClientBlog } from '@/app/blog/page-client';
@@ -29,7 +29,7 @@ export default async function SkillsIndexPage() {
       name: name || "Skill",
       proficiency: proficiency || 0,
       url: `/skills/${skill.slug}`,
-      iconName: iconName || "Code",
+      iconName: iconName || "Ta:Code",
     };
   });
 
@@ -47,11 +47,11 @@ export default async function SkillsIndexPage() {
               linkTo={skill.url}
               iconStart={true}
               iconSlot={
-                <DynamicIcon 
+                <Icon 
                   iconName={skill.iconName}
                   size={20} 
                   stroke={1.5} 
-                  color="#000000" 
+                  color="var(--plasmic-token-basic-black)" 
                   style={{ marginRight: "8px" }}
                 />
               }

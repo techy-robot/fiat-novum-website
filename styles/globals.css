@@ -1,6 +1,17 @@
 :root {
-  --background: #090d10;
-  --foreground: #00ffa5;
+  --background: var(--plasmic-token-basic-container-background-dark);
+  --foreground: var(--plasmic-token-brand-brand);
+
+  /* Fonts */
+  --font-body: Nunito, sans-serif;
+  --font-mono: tars-mono-smooth, tars-mono-rounded, monospace;
+  --font-heading: Space Mono, monospace;
+
+}
+
+::selection {
+  background-color: var(--plasmic-token-brand-brand-soft-foreground);
+  color: var(--plasmic-token-basic-container-background-dark);
 }
 
 html,
@@ -37,19 +48,66 @@ footer {
   margin: 0;
 }
 
-/* Tars Fonts */
+/* Tars Fonts for H1 header */
 @font-face {
   font-family: 'tars-mono-rounded';
-  src: url('/fonts/TarsMonoRounded.ttf') format('truetype');
+  src: url('/fonts/TarsMonoRounded.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'tars-mono-smooth';
-  src: url('/fonts/TarsMonoSmooth.ttf') format('truetype');
+  src: url('/fonts/TarsMonoSmooth.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
+}
+
+/* Body font */
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/Nunito-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* sub headers font */
+@font-face {
+  font-family: 'Space Mono';
+  src: url('/fonts/SpaceMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Bold sub headers font */
+@font-face {
+  font-family: 'Space Mono';
+  src: url('/fonts/SpaceMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Stylistic choice font, and block quotes */
+@font-face {
+  font-family: 'Handlee';
+  src: url('/fonts/Handlee-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* For code blocks */
+@font-face {
+  font-family: 'Inconsolata';
+  src: url('/fonts/Inconsolata-VariableFont_wdth,wght.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
 }
 
 .plasmic-card-fix {
@@ -69,38 +127,3 @@ footer {
   object-position: var(--cover-alignment, 50% top) !important;
 }
 
-/* Post Metadata Block Styling (Tags & Skills) */
-.post-metadata-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  margin-top: 0.5rem;
-  margin-bottom: 2rem;
-  padding-bottom: 1.2rem;
-  border-bottom: 1px dashed rgba(0, 255, 165, 0.25);
-}
-
-.tags-container,
-.skills-used-container {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.metadata-label {
-  font-family: 'tars-mono-rounded', 'tars-mono-smooth', monospace;
-  font-size: 0.8rem;
-  color: rgba(0, 255, 165, 0.6);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  user-select: none;
-  min-width: 120px;
-}
-
-.metadata-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}

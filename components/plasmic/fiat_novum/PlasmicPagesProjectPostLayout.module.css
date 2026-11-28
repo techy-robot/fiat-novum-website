@@ -18,7 +18,7 @@
   object-fit: cover;
   background: var(--token-W1ScpvjFaWi_);
 }
-.freeBox {
+.freeBox__chXqb {
   display: flex;
   flex-direction: column;
   position: relative;
@@ -29,7 +29,7 @@
   align-items: center;
   min-width: 0px;
   background: var(--token-OTSA-Q13NP_q);
-  border-radius: 16px;
+  border-radius: var(--token-CuCxm_7nmeX6);
   padding: 5vh 8px 8px;
 }
 .img {
@@ -40,7 +40,7 @@
   flex-shrink: 1;
   aspect-ratio: 2/1;
   margin-bottom: 5vh;
-  border-radius: 10px;
+  border-radius: var(--token-Vnp28_glErJt);
 }
 .img > picture > img {
   object-fit: cover;
@@ -48,6 +48,32 @@
 }
 .h1 {
   font-size: clamp(2rem, 6vw, 3rem);
+}
+.freeBox__kSxVh {
+  animation: none;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  justify-content: flex-start;
+  align-items: center;
+  left: 100%;
+  top: 350px;
+  align-self: center;
+  z-index: 1;
+  right: auto;
+  padding: 8px;
+}
+@media (max-width: 640px) {
+  .freeBox__kSxVh {
+    animation: none;
+    left: auto;
+    top: auto;
+    position: relative;
+    right: auto;
+  }
 }
 .koFiCallout:global(.__wab_instance) {
   max-width: 100%;

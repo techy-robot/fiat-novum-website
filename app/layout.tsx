@@ -6,7 +6,7 @@ import { Metadata } from "next";
 
 // Universal SEO Metadata fallback
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.fiatnovum.com"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.fiatnovum.com'),
   title: {
     default: "Fiat Novum | Engineering & Design Portfolio",
     template: "%s | Fiat Novum" // Automatically turns into e.g. "Blog | Fiat Novum" on subpages
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://www.fiatnovum.com",
+    url: "/",
     siteName: "Fiat Novum",
     title: "Fiat Novum | Engineering & Design Portfolio",
     description: "Bridging the gap between hardware engineering and magic.",
@@ -69,7 +69,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
+      <body className="plasmic_tokens_77YCnrwhevb2XmBSeMeRKC">
         <main>{children}</main>
 
         <footer>

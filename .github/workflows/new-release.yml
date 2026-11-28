@@ -1,0 +1,177 @@
+name: Generate Blog Post from Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  deployments: read
+
+jobs:
+  create-blog-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Keystatic Blog Post File
+        id: generate_post
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            const release = context.payload.release;
+            const tagName = release.tag_name || 'v0.0.0';
+            const releaseTitle = release.name || tagName;
+            const releaseBody = release.body || 'No release notes provided.';
+            const releaseUrl = release.html_url || '';
+
+            // 1. Format date as YYYY-MM-DD for Keystatic publishDate
+            const dateStr = new Date().toISOString().split('T')[0];
+            const [year, month, day] = dateStr.split('-');
+
+            // 2. Create clean slug & filename
+            const cleanTag = tagName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+            const postSlug = `${dateStr}-release-${cleanTag}`;
+            const filename = `content/blog/${postSlug}.mdx`;
+            const blogPostUrl = `https://www.fiatnovum.com/blog/${year}/${month}/${day}/${postSlug}`;
+
+            core.setOutput('blog_post_url', blogPostUrl);
+
+            // 3. Extract Summary for Keystatic (supports explicit "summary: ..." line or first text paragraph)
+            let summary = '';
+            const summaryMatch = releaseBody.match(/^summary:\s*(.+)$/im);
+            if (summaryMatch) {
+              summary = summaryMatch[1].trim();
+            } else {
+              const paragraphs = releaseBody
+                .split(/\n\s*\n/)
+                .map(p => p.trim())
+                .filter(p => p && !p.startsWith('#') && !p.startsWith('*') && !p.startsWith('-') && !p.startsWith('>'));
+
+              if (paragraphs.length > 0) {
+                summary = paragraphs[0]
+                  .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                  .replace(/[*_`~]/g, '')
+                  .replace(/\s+/g, ' ')
+                  .trim();
+              }
+            }
+
+            if (!summary) {
+              summary = `Release ${tagName} of fiat-novum: ${releaseTitle}`;
+            }
+
+            if (summary.length > 250) {
+              summary = summary.substring(0, 247) + '...';
+            }
+
+            // Escape MDX special characters to prevent MDXRemote compile crashes
+            const safeBody = releaseBody
+              .replace(/<(?![a-zA-Z\/])/g, '&lt;')
+              .replace(/\{/g, '&#123;')
+              .replace(/\}/g, '&#125;');
+
+            const fileContent = `
+              ---
+              title: "${releaseTitle.replace(/"/g, '\\"')}"
+              publishDate: "${dateStr}"
+              summary: "${summary.replace(/"/g, '\\"')}"
+              ---
+
+              I'm excited to announce the release of **${tagName}**!
+
+              ## What's New
+
+              ${safeBody}
+
+              ***
+
+              You can view the full changelog and source code on the [GitHub Release Page](${releaseUrl}).
+            `.replace(/^ {14}/gm, '').trim(); // remove 14 spaces from the beginning of each line - indentation in the workflow
+
+            fs.mkdirSync(path.dirname(filename), { recursive: true });
+            fs.writeFileSync(filename, fileContent.trim() + '\n');
+            console.log(`Successfully created ${filename}`);
+
+      - name: Commit and push the blog post
+        id: commit_push
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/blog/*.mdx
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: automated blog post for release ${{ github.event.release.tag_name }}"
+            git push
+          fi
+          echo "commit_sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+
+      - name: Wait for Vercel Build & Update GitHub Release Notes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const release = context.payload.release;
+            const releaseBody = release.body || '';
+            const sha = '${{ steps.commit_push.outputs.commit_sha }}';
+            const blogPostUrl = '${{ steps.generate_post.outputs.blog_post_url }}';
+
+            console.log(`Polling for Vercel production deployment of blog commit: ${sha}...`);
+            let targetUrl = null;
+            const maxAttempts = 30; // 5 minutes polling
+
+            for (let i = 0; i < maxAttempts; i++) {
+              try {
+                const deployments = await github.rest.repos.listDeployments({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  sha: sha,
+                });
+
+                if (deployments.data.length > 0) {
+                  const prodDeployment = deployments.data.find(
+                    (d) => d.environment.toLowerCase().includes('production')
+                  ) || deployments.data[0];
+
+                  const statuses = await github.rest.repos.listDeploymentStatuses({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    deployment_id: prodDeployment.id,
+                  });
+
+                  const successStatus = statuses.data.find((s) => s.state === 'success');
+                  if (successStatus && (successStatus.target_url || successStatus.environment_url)) {
+                    // Prioritize target_url (immutable build snapshot tied to SHA) over environment_url
+                    targetUrl = successStatus.target_url || successStatus.environment_url;
+                    console.log(`Found immutable Vercel deployment URL: ${targetUrl}`);
+                    break;
+                  }
+                }
+              } catch (err) {
+                console.warn(`Error querying deployments: ${err.message}`);
+              }
+              await new Promise((r) => setTimeout(r, 10000));
+            }
+
+            // Construct Release Notes footer with Blog Post & Vercel deployment links
+            let footer = `\n\n---\n📖 **Release Blog Post:** [Read Announcement on Fiat Novum](${blogPostUrl})`;
+            if (targetUrl) {
+              footer += `\n🚀 **Live Production Deployment:** [${targetUrl}](${targetUrl})`;
+            }
+
+            try {
+              await github.rest.repos.updateRelease({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                release_id: release.id,
+                body: releaseBody + footer,
+              });
+              console.log('Successfully updated GitHub Release notes with Blog Post & Vercel links!');
+            } catch (err) {
+              console.error(`Failed to update release notes: ${err.message}`);
+            }
+

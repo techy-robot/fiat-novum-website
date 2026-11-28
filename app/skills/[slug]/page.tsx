@@ -6,6 +6,7 @@ import keystaticConfig from '@/keystatic.config';
 import BlogPostLayout from '@/components/Pages/PagesBlogPostLayout';
 // Use the React Server Component version of MDXRemote
 import { MDXRemote } from 'next-mdx-remote/rsc'; 
+import { mdxComponents } from '@/components/ContentComponents/mdxComponents';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -64,7 +65,7 @@ export default async function SkillPage({ params }: RouteParams) {
             minWidth: 0,
           }}
         >
-          <MDXRemote source={descriptionStr} />
+          <MDXRemote source={descriptionStr} components={mdxComponents} options={{ blockJS: false }} />
         </article>
       } 
     />

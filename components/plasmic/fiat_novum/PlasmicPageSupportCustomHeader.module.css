@@ -63,7 +63,7 @@
   -webkit-transition-property: all;
   -webkit-transition-timing-function: ease-in-out;
   -webkit-transition-duration: 0.3s;
-  border-radius: 10px;
+  border-radius: var(--token-Vnp28_glErJt);
   padding: 4%;
   margin: 0% 0% 0% 6%;
 }

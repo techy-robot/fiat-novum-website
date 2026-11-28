@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, useMotionValue, useTransform, useAnimationFrame, animate } from 'framer-motion';
 import UiButton from "@/components/UI/UiButton";
-import DynamicIcon from "@/components/UI/DynamicIcon";
+import Icon from "@/components/UI/Icon";
 import { Skill } from "@/types/skills";
 import styles from "./SkillsMarquee.module.css";
 
@@ -75,11 +75,11 @@ export default function SkillsMarquee({ skills, speed = 30 }: SkillsMarqueeProps
               linkTo={skill.link}
               iconStart={true}
               iconSlot={
-                <DynamicIcon
+                <Icon
                   iconName={skill.iconName}
                   size={20}
                   stroke={1.5}
-                  color="#000000"
+                  color="var(--plasmic-token-basic-black)"
                   style={{ marginRight: "8px" }}
                 />
               }

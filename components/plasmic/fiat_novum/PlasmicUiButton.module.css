@@ -15,7 +15,7 @@
   white-space: pre;
   -webkit-transition-property: all;
   -webkit-transition-duration: 0.3s;
-  border-radius: 99px;
+  border-radius: var(--token-__KWzNKQssJD);
   border-width: 0px;
 }
 .root[data-hovered][data-hovered]:global(.__wab_instance) {
@@ -45,7 +45,7 @@
 }
 .rootoutlineStyle:global(.__wab_instance) {
   background: none;
-  border: 4px solid var(--token-W1ScpvjFaWi_);
+  border: var(--token-KCyQ8PYHLGr-) solid var(--token-W1ScpvjFaWi_);
 }
 .softBackground {
   display: block;

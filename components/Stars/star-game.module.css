@@ -7,7 +7,7 @@
 }
 
 /* The glow overlay sits above the background but below the interactive stars. */
-.starField > :not(.cursorGlow) {
+.starField> :not(.cursorGlow) {
   z-index: 1;
 }
 
@@ -27,20 +27,18 @@
   top: var(--cursor-glow-y, 0px);
   width: clamp(120px, 18vw, 180px);
   height: clamp(120px, 18vw, 180px);
-  border-radius: 999px;
+  border-radius: var(--plasmic-token-radius-full);
   pointer-events: none;
   opacity: var(--cursor-glow-opacity, 0);
   transform: translate(-50%, -50%) scale(var(--cursor-glow-scale, 0));
   transform-origin: center;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(0, 255, 157, 0.72) 18%,
-    rgba(0, 255, 157, 0.28) 38%,
-    rgba(0, 255, 157, 0.08) 58%,
-    rgba(0, 255, 157, 0) 74%
-  );
-  filter: blur(12px) drop-shadow(0 0 24px rgba(0, 255, 157, 0.45));
+  background: radial-gradient(circle,
+      color-mix(in srgb, var(--plasmic-token-basic-container-background) 92%, transparent) 0%,
+      color-mix(in srgb, var(--plasmic-token-brand-brand) 72%, transparent) 18%,
+      color-mix(in srgb, var(--plasmic-token-brand-brand) 28%, transparent) 38%,
+      color-mix(in srgb, var(--plasmic-token-brand-brand) 8%, transparent) 58%,
+      transparent 74%);
+  filter: blur(12px) drop-shadow(0 0 24px color-mix(in srgb, var(--plasmic-token-brand-brand) 45%, transparent));
   mix-blend-mode: screen;
   transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -63,7 +61,7 @@
   display: block;
   transform-origin: center;
   opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(0, 255, 157, 0.35));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--plasmic-token-brand-brand) 35%, transparent));
 }
 
 /* The pulse keeps stars feeling alive even when the cursor is not nearby. */
@@ -74,7 +72,8 @@
   place-items: center;
   opacity: 0.95;
   animation-name: twinklingStarPulse;
-  animation-timing-function: ease-in-out;
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  ;
   animation-iteration-count: infinite;
 }
 
@@ -107,8 +106,8 @@
 
 .starLink:hover,
 .starLink:focus-visible {
-  color: var(--token-FNlGonEzr_jx);
-  text-decoration-color: var(--token-FNlGonEzr_jx);
+  color: var(--plasmic-token-brand-brand-soft-foreground);
+  text-decoration-color: var(--plasmic-token-brand-brand-soft-foreground);
   outline: none;
 }
 
@@ -127,7 +126,7 @@
   position: absolute;
   display: grid;
   place-items: center;
-  filter: drop-shadow(0 0 7px rgba(0, 255, 157, 0.45));
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--plasmic-token-brand-brand) 45%, transparent));
   transform-origin: center;
 }
 
@@ -152,28 +151,36 @@
 }
 
 .starLinkCollecting {
-  color: #a9ffe0;
-  text-decoration-color: rgba(169, 255, 224, 0.96);
-  text-shadow: 0 0 12px rgba(0, 255, 157, 0.26);
+  color: var(--plasmic-token-brand-brand-light);
+  text-decoration-color: var(--plasmic-token-brand-brand-light);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--plasmic-token-brand-brand) 26%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .starLink,
   .starLink::before {
     transition: none;
   }
+
+  .twinklingStarPulse {
+    animation: none;
+  }
 }
 
 @keyframes twinklingStarPulse {
+
   0%,
   100% {
-    opacity: 0.72;
-    transform: scale(0.88);
+    opacity: 0.6;
+    transform: scale(0.85);
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--plasmic-token-brand-brand) 20%, transparent));
   }
 
   50% {
     opacity: 1;
-    transform: scale(1.08);
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--plasmic-token-brand-brand) 65%, transparent));
   }
 }
 
@@ -192,16 +199,18 @@
 /* Styling for the optional completion message container */
 .completionMessageContainer {
   display: block;
-  margin-top: 1.5rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: 12px;
-  background: rgba(0, 255, 157, 0.06);
-  border: 1px solid rgba(0, 255, 157, 0.25);
-  box-shadow: 0 4px 20px rgba(0, 255, 157, 0.1), inset 0 0 12px rgba(0, 255, 157, 0.05);
+  margin-top: var(--plasmic-token-size-24);
+  padding: var(--plasmic-token-size-20) var(--plasmic-token-size-24);
+  border-radius: var(--plasmic-token-radius-md);
+  background: color-mix(in srgb, var(--plasmic-token-brand-brand) 6%, transparent);
+  border: var(--plasmic-token-border-width) solid color-mix(in srgb, var(--plasmic-token-brand-brand) 25%, transparent);
+  box-shadow:
+    0 4px 20px color-mix(in srgb, var(--plasmic-token-brand-brand) 10%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--plasmic-token-brand-brand) 5%, transparent);
   backdrop-filter: blur(8px);
-  color: #a9ffe0;
-  font-size: 0.95rem;
-  text-shadow: 0 0 8px rgba(0, 255, 157, 0.3);
+  color: var(--plasmic-token-brand-brand-light);
+  font-size: var(--plasmic-token-font-md);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--plasmic-token-brand-brand) 30%, transparent);
   animation: completionFadeIn 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   width: fit-content;
   box-sizing: border-box;
@@ -216,6 +225,7 @@
     transform: translateY(12px);
     filter: blur(4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

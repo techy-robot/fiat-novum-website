@@ -80,34 +80,36 @@ export const PlasmicPagesProjectPostLayout__VariantProps =
   new Array<VariantPropType>();
 
 export type PlasmicPagesProjectPostLayout__ArgsType = {
-  contentSlot?: React.ReactNode;
   title?: string;
   coverImage?: React.ComponentProps<typeof PlasmicImg__>["src"];
   coolnessFactor?: number;
+  metadataSlot?: React.ReactNode;
+  contentSlot?: React.ReactNode;
 };
 type ArgPropType = keyof PlasmicPagesProjectPostLayout__ArgsType;
 export const PlasmicPagesProjectPostLayout__ArgProps = new Array<ArgPropType>(
-  "contentSlot",
   "title",
   "coverImage",
-  "coolnessFactor"
+  "coolnessFactor",
+  "metadataSlot",
+  "contentSlot"
 );
 
 export type PlasmicPagesProjectPostLayout__OverridesType = {
   root?: Flex__<"div">;
   pageSupportCustomHeader?: Flex__<typeof PageSupportCustomHeader>;
   breadcrumbs?: Flex__<typeof Breadcrumbs>;
-  freeBox?: Flex__<"div">;
   img?: Flex__<typeof PlasmicImg__>;
   h1?: Flex__<"h1">;
   koFiCallout?: Flex__<typeof KofiCallout>;
 };
 
 export interface DefaultPagesProjectPostLayoutProps {
-  contentSlot?: React.ReactNode;
   title?: string;
   coverImage?: React.ComponentProps<typeof PlasmicImg__>["src"];
   coolnessFactor?: number;
+  metadataSlot?: React.ReactNode;
+  contentSlot?: React.ReactNode;
   className?: string;
 }
 
@@ -194,11 +196,7 @@ function PlasmicPagesProjectPostLayout__RenderFunc(props: {
         })()}
       />
 
-      <div
-        data-plasmic-name={"freeBox"}
-        data-plasmic-override={overrides.freeBox}
-        className={classNames("all", sty.freeBox)}
-      >
+      <div className={classNames("all", sty.freeBox__chXqb)}>
         <PlasmicImg__
           data-plasmic-name={"img"}
           data-plasmic-override={overrides.img}
@@ -234,6 +232,12 @@ function PlasmicPagesProjectPostLayout__RenderFunc(props: {
         >
           <React.Fragment>{$props.title}</React.Fragment>
         </h1>
+        <div className={classNames("all", sty.freeBox__kSxVh)}>
+          {renderPlasmicSlot({
+            defaultContents: null,
+            value: args.metadataSlot
+          })}
+        </div>
         {renderPlasmicSlot({
           defaultContents: null,
           value: args.contentSlot
@@ -258,14 +262,12 @@ const PlasmicDescendants = {
     "root",
     "pageSupportCustomHeader",
     "breadcrumbs",
-    "freeBox",
     "img",
     "h1",
     "koFiCallout"
   ],
   pageSupportCustomHeader: ["pageSupportCustomHeader"],
   breadcrumbs: ["breadcrumbs"],
-  freeBox: ["freeBox", "img", "h1", "koFiCallout"],
   img: ["img"],
   h1: ["h1"],
   koFiCallout: ["koFiCallout"]
@@ -277,7 +279,6 @@ type NodeDefaultElementType = {
   root: "div";
   pageSupportCustomHeader: typeof PageSupportCustomHeader;
   breadcrumbs: typeof Breadcrumbs;
-  freeBox: "div";
   img: typeof PlasmicImg__;
   h1: "h1";
   koFiCallout: typeof KofiCallout;
@@ -347,7 +348,6 @@ export const PlasmicPagesProjectPostLayout = Object.assign(
     // Helper components rendering sub-elements
     pageSupportCustomHeader: makeNodeComponent("pageSupportCustomHeader"),
     breadcrumbs: makeNodeComponent("breadcrumbs"),
-    freeBox: makeNodeComponent("freeBox"),
     img: makeNodeComponent("img"),
     h1: makeNodeComponent("h1"),
     koFiCallout: makeNodeComponent("koFiCallout"),

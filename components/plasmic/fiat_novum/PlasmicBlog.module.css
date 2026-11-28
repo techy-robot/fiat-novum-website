@@ -26,6 +26,6 @@
   background: var(--token-OTSA-Q13NP_q);
   min-width: 0;
   min-height: 0;
-  border-radius: 16px;
+  border-radius: var(--token-CuCxm_7nmeX6);
   padding: 2rem;
 }

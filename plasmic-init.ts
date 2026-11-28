@@ -5,6 +5,7 @@ import StarGlowSurface from "@/components/Stars/StarGlowSurface";
 import StarLink from "@/components/Stars/StarLink";
 import TwinklingStar from "@/components/Stars/TwinklingStar";
 import Breadcrumbs from "@/components/UI/Breadcrumbs";
+import Icon from "@/components/UI/Icon";
 import Callout from "@/components/ContentComponents/Callout";
 import { KofiCallout } from "@/components/Kofi/KofiCallout";
 import { KofiOverlay } from "@/components/Kofi/KofiOverlay";
@@ -22,11 +23,7 @@ export const PLASMIC = initPlasmicLoader({
     }
   },
 
-  // By default Plasmic will use the last published version of your project.
-  // For development, you can set preview to true, which will use the unpublished
-  // project, allowing you to see your designs without publishing.  Please
-  // only use this for development, as this is significantly slower.
-  preview: false,
+  preview: process.env.NODE_ENV === "development" || process.env.PLASMIC_PREVIEW === "true",
 });
 
 const STAR_GAME_SECTION = "Star Game";
@@ -142,6 +139,43 @@ PLASMIC.registerComponent(Breadcrumbs, {
       displayName: "Page Title",
       defaultValue: "",
       description: "Custom label for the current page. If left blank, falls back to the formatted path segment."
+    },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(Icon, {
+  name: "Icon",
+  displayName: "Icon",
+  description: "Renders a Tabler icon by name with customizable size, color, and stroke.",
+  section: "UI",
+  importPath: "@/components/UI/Icon",
+  isDefaultExport: true,
+  props: {
+    iconName: {
+      type: "string",
+      displayName: "Icon Name",
+      defaultValue: "Ta:Cpu",
+      description: "Name of the icon with library prefix (e.g. Ta:Cpu, Ta:Zap, Ta:BrandGithub)."
+    },
+    size: {
+      type: "number",
+      displayName: "Size",
+      defaultValue: 24,
+    },
+    color: {
+      type: "string",
+      displayName: "Color",
+      defaultValue: "currentColor",
+    },
+    stroke: {
+      type: "number",
+      displayName: "Stroke Width",
+      defaultValue: 2,
+    },
+    className: {
+      type: "string",
+      displayName: "Class Name",
     },
   },
   styleSections: true,

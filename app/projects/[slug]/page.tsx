@@ -6,10 +6,11 @@ import keystaticConfig from '@/keystatic.config';
 import ProjectPostLayout from '@/components/Pages/PagesProjectPostLayout';
 // Use the React Server Component version of MDXRemote
 import { MDXRemote } from 'next-mdx-remote/rsc';
+import { mdxComponents } from '@/components/ContentComponents/mdxComponents';
 // Components
 import { KofiOverlay } from '@/components/Kofi/KofiOverlay';
-import UiButton from '@/components/UI/UiButton';
-import DynamicIcon from '@/components/UI/DynamicIcon';
+import CardsMetadataDisplay from '@/components/CardsMetadataDisplay';
+import { resolveMetadata } from '@/lib/contentUtils';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -38,29 +39,17 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
   // Construct the absolute path to the generated open graph image
   const ogImageUrl = `/api/og/projects/${slug}`;
 
-  const tagSlugs = project.tags || [];
-  const allTags = await reader.collections.tags.all();
-  const resolvedTags = tagSlugs
-    .map((ts) => allTags.find((t) => t.slug === ts)?.entry.name || ts)
-    .filter((t): t is string => !!t);
-
-  const skillSlugs = project.skills || [];
-  const allSkills = await reader.collections.skills.all();
-  const resolvedSkillNames = skillSlugs
-    .map((slug) => allSkills.find((s) => s.slug === slug)?.entry.name || slug)
-    .filter((s): s is string => !!s);
-
-  const combinedKeywords = [...resolvedTags, ...resolvedSkillNames];
+  const { keywords } = await resolveMetadata(project.tags, project.skills);
 
   return {
     title: `${project.title}`,
     description: project.summary || `View project ${project.title}`,
-    keywords: combinedKeywords,
+    keywords,
     openGraph: {
       title: project.title,
       description: project.summary,
       type: 'article',
-      url: `https://www.fiatnovum.com/projects/${slug}`,
+      url: `/projects/${slug}`,
       images: [
         {
           url: ogImageUrl,
@@ -91,39 +80,25 @@ export default async function ProjectPostPage({ params }: RouteParams) {
   // Extract the raw MDX content string
   const mdxContentStr = await project.content();
 
-  const tagSlugs = project.tags || [];
-  const allTags = await reader.collections.tags.all();
-  const resolvedTags = tagSlugs
-    .map((ts) => allTags.find((t) => t.slug === ts)?.entry.name || ts)
-    .filter((t): t is string => !!t);
-
-  const skillSlugs = project.skills || [];
-  const allSkills = await reader.collections.skills.all();
-  const resolvedSkills = skillSlugs
-    .map((slug) => {
-      const match = allSkills.find((s) => s.slug === slug);
-      if (!match) return null;
-      return {
-        name: match.entry.name || slug,
-        iconName: match.entry.iconName || "Code",
-        link: `/skills/${slug}`,
-      };
-    })
-    .filter((s): s is { name: string; iconName: string; link: string; } => !!s);
+  const { keywords, metadataSections } = await resolveMetadata(
+    project.tags,
+    project.skills
+  );
 
   // Generate JSON-LD SEO metadata
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.fiatnovum.com').replace(/\/+$/, '');
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     headline: project.title,
-    image: project.cover || 'https://www.fiatnovum.com/default-project-og.jpg',
+    image: project.cover || `${siteUrl}/default-project-og.jpg`,
     author: {
       '@type': 'Person',
       name: 'Asher Edwards',
-      url: 'https://www.fiatnovum.com',
+      url: siteUrl,
     },
     description: project.summary,
-    keywords: [...resolvedTags, ...resolvedSkills.map((s) => s.name)].join(', '),
+    keywords: keywords.join(', '),
   };
 
   return (
@@ -139,6 +114,11 @@ export default async function ProjectPostPage({ params }: RouteParams) {
         coolnessFactor={project.coolnessFactor ?? undefined}
         coverImage={project.cover ?? undefined}
         coverAlignment={project.coverAlignment ?? undefined}
+        metadataSlot={
+          metadataSections.length > 0 ? (
+            <CardsMetadataDisplay sections={metadataSections} />
+          ) : undefined
+        }
         contentSlot={
           <article
             className="plasmic_default_styles root_reset_77YCnrwhevb2XmBSeMeRKC root_reset_77YCnrwhevb2XmBSeMeRKC_tags"
@@ -148,52 +128,7 @@ export default async function ProjectPostPage({ params }: RouteParams) {
               minWidth: 0,
             }}
           >
-            {(resolvedTags.length > 0 || resolvedSkills.length > 0) && (
-              <div className="post-metadata-block">
-                {resolvedTags.length > 0 && (
-                  <div className="tags-container">
-                    <span className="metadata-label">Tags:</span>
-                    <div className="metadata-list">
-                      {resolvedTags.map((tag) => (
-                        <UiButton
-                          key={tag}
-                          label={tag}
-                          size="small"
-                          outlineStyle={false}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {resolvedSkills.length > 0 && (
-                  <div className="skills-used-container">
-                    <span className="metadata-label">Skills Used:</span>
-                    <div className="metadata-list">
-                      {resolvedSkills.map((skill) => (
-                        <UiButton
-                          key={skill.name}
-                          label={skill.name}
-                          linkTo={skill.link}
-                          iconStart={true}
-                          iconSlot={
-                            <DynamicIcon
-                              iconName={skill.iconName}
-                              size={16}
-                              stroke={1.5}
-                              color="#000000"
-                              style={{ marginRight: "6px" }}
-                            />
-                          }
-                          size="small"
-                          outlineStyle={false}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-            <MDXRemote source={mdxContentStr} />
+            <MDXRemote source={mdxContentStr} components={mdxComponents} options={{ blockJS: false }} />
           </article>
         }
       />
