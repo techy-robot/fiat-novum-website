@@ -2,7 +2,7 @@
   overflow: hidden;
   width: 100%;
   display: flex;
-  grid-column: 1 / -1;
+  grid-column: 1 / -1 !important;
   padding: var(--plasmic-token-size-16) 0;
   align-items: center;
 }
