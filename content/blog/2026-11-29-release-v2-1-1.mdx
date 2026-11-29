@@ -1,0 +1,44 @@
+---
+  title: "V2.1.1"
+  publishDate: "2026-11-29"
+  summary: "Most of the changes in this release have improved the dev environment, fixed bugs, and tweaked some of the styles."
+  ---
+
+  I'm excited to announce the release of **V2.1.1**!
+
+  ## What's New
+
+  Most of the changes in this release have improved the dev environment, fixed bugs, and tweaked some of the styles.
+
+### 1. Tooling
+- **Next.js 16 Upgrade:** Upgraded to Next.js 16 and migrated ESLint to flat config.
+- **Configurable Public URL:** Made the public site URL configurable across app routes (`robots.ts`, `sitemap.ts`, etc.).
+- **Agent & Skill Setup:** Added `AGENTS.md` and the `register-component` skill.
+- **Automated Release Blog Posts:** Added `new-release.yml` to automatically publish a blog post on GitHub releases, extracting summary lines from release notes and linking Vercel production/blog URLs.
+
+### 2. Content
+- **Components:**
+  - Added `InternalLink` for internal content links.
+  - Generalized `DynamicIcon` into `Icon` with support for additional icon libraries.
+  - Exposed `UIButton`, `Icon`, and `InternalLink` to Keystatic and mdxComponents.
+- **Metadata & Shared Utilities:** Revamped Page Metadata Display and moved shared tag/skill logic into `contentUtils.ts`
+- **MDX & Routing Fixes:** Fixed MDX loading blocking rendering/JS and resolved blog slug 404 errors caused by mismatching titles.
+
+### 3. OG Images, SEO & Fonts
+- **Centralized OG Image Generation:** Consolidated blog and project OG image routes into `renderOgImage`
+- **OG Image Gen Fixes:** Fixed fallback handling, bundled `.ttf` fonts for OG rendering, and allowed content bots to access the OG API.
+- **Local `.woff2` Fonts:** Converted site fonts to local `.woff2` files in `public/fonts/`.
+- **Sitemap Fix:** Fixed 404s for blog and project URLs in `sitemap.ts`.
+
+### 4. UI, Styling & Cleanup
+- **404 Page Refactor:** Restyled the 404 page to be more aligned with site theme.
+- **Design Tokens & Styling:** Centralized colors, boarder radii, highlight, and common styles into Plasmic tokens and CSS variables.
+- **Star Field:** Improved star-field hashing and smoothing.
+- **Layout & Specificity Fixes:** Constrained the homepage skills marquee, fixed Vercel CSS specificity issues,
+- **Unused components:** Removed unused & duplicate Plasmic components.
+
+**Full Changelog**: https://github.com/techy-robot/fiat-novum-website/compare/V2.0.0...V2.1.1
+
+  ***
+
+  You can view the full changelog and source code on the [GitHub Release Page](https://github.com/techy-robot/fiat-novum-website/releases/tag/V2.1.1).
