@@ -28,7 +28,7 @@ jobs:
             const release = context.payload.release;
             const tagName = release.tag_name || 'v0.0.0';
             const releaseTitle = release.name || tagName;
-            const releaseBody = release.body || 'No release notes provided.';
+            const releaseBody = (release.body || 'No release notes provided.').replace(/\r\n/g, '\n');
             const releaseUrl = release.html_url || '';
 
             // 1. Format date as YYYY-MM-DD for Keystatic publishDate
@@ -77,23 +77,23 @@ jobs:
               .replace(/\{/g, '&#123;')
               .replace(/\}/g, '&#125;');
 
-            const fileContent = `
-              ---
-              title: "${releaseTitle.replace(/"/g, '\\"')}"
-              publishDate: "${dateStr}"
-              summary: "${summary.replace(/"/g, '\\"')}"
-              ---
-
-              I'm excited to announce the release of **${tagName}**!
-
-              ## What's New
-
-              ${safeBody}
-
-              ***
-
-              You can view the full changelog and source code on the [GitHub Release Page](${releaseUrl}).
-            `.replace(/^ {14}/gm, '').trim(); // remove 14 spaces from the beginning of each line - indentation in the workflow
+            const fileContent = [
+              '---',
+              `title: "${releaseTitle.replace(/"/g, '\\"')}"`,
+              `publishDate: "${dateStr}"`,
+              `summary: "${summary.replace(/"/g, '\\"')}"`,
+              '---',
+              '',
+              `I'm excited to announce the release of **${tagName}**!`,
+              '',
+              "## What's New",
+              '',
+              safeBody,
+              '',
+              '***',
+              '',
+              `You can view the full changelog and source code on the [GitHub Release Page](${releaseUrl}).`,
+            ].join('\n');
 
             fs.mkdirSync(path.dirname(filename), { recursive: true });
             fs.writeFileSync(filename, fileContent.trim() + '\n');
