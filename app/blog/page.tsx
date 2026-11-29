@@ -19,10 +19,6 @@ export const metadata: Metadata = {
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
-// Slugify function
-const slugify = (text: string) => 
-  text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-
 export default async function BlogIndexPage() {
   // Fetch all blog posts and sort by date
   const rawPosts = await reader.collections.posts.all();
@@ -30,7 +26,6 @@ export default async function BlogIndexPage() {
   const posts: BlogCardProps[] = rawPosts.map((post) => {
     const { title, publishDate, summary, cover, coverAlignment } = post.entry;
     const [year, month, day] = (publishDate || "2026-01-01").split('-');
-    const safeSlug = slugify(title || post.slug);
     
     return {
       title: title || "Untitled",
@@ -38,7 +33,7 @@ export default async function BlogIndexPage() {
       date: publishDate || "No Date",
       cover: cover || undefined,
       coverAlignment: coverAlignment || undefined,
-      url: `/blog/${year}/${month}/${day}/${safeSlug}`
+      url: `/blog/${year}/${month}/${day}/${post.slug}`
     };
   });
 
