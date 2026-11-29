@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.target_commitish }}
 
       - name: Generate Keystatic Blog Post File
         id: generate_post
@@ -184,4 +186,3 @@ jobs:
             } catch (err) {
               console.error(`Failed to update release notes: ${err.message}`);
             }
-
