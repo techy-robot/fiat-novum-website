@@ -97,16 +97,26 @@ jobs:
             fs.writeFileSync(filename, fileContent.trim() + '\n');
             console.log(`Successfully created ${filename}`);
 
+            // 4. Update package.json version from release tag
+            const newVersion = tagName.replace(/^v/, '');
+            const pkgPath = 'package.json';
+            if (fs.existsSync(pkgPath)) {
+              const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+              pkg.version = newVersion;
+              fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+              console.log(`Updated package.json version to ${newVersion}`);
+            }
+
       - name: Commit and push the blog post
         id: commit_push
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content/blog/*.mdx
+          git add content/blog/*.mdx package.json
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: automated blog post for release ${{ github.event.release.tag_name }}"
+            git commit -m "chore: automated blog post and version bump for release ${{ github.event.release.tag_name }}"
             git push
           fi
           echo "commit_sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
