@@ -127,3 +127,32 @@ footer {
   object-position: var(--cover-alignment, 50% top) !important;
 }
 
+/* Override browser autofill styling (Chrome/Vivaldi/Edge/Safari/Firefox).
+ * Browsers forcibly apply their own background and text colors via
+ * :-webkit-autofill / :autofill (and Chromium's :-internal-autofill-selected
+ * when the input is focused), which Plasmic Studio doesn't expose as a
+ * variant state. Separate rule blocks ensure an unsupported pseudo-class
+ * doesn't invalidate the other. Transitioning both background-color and color
+ * prevents Chromium/Vivaldi from snapping autofilled text to black on focus. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:focus-visible,
+input:-webkit-autofill:active {
+  color: var(--plasmic-token-basic-text-primary) !important;
+  -webkit-text-fill-color: var(--plasmic-token-basic-text-primary) !important;
+  caret-color: var(--plasmic-token-basic-text-primary) !important;
+  transition: background-color 9999s ease-in-out 0s, color 9999s ease-in-out 0s;
+}
+
+input:autofill,
+input:autofill:hover,
+input:autofill:focus,
+input:autofill:focus-visible,
+input:autofill:active {
+  color: var(--plasmic-token-basic-text-primary) !important;
+  -webkit-text-fill-color: var(--plasmic-token-basic-text-primary) !important;
+  caret-color: var(--plasmic-token-basic-text-primary) !important;
+  transition: background-color 9999s ease-in-out 0s, color 9999s ease-in-out 0s;
+}
+
