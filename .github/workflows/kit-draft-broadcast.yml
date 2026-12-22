@@ -1,4 +1,4 @@
-name: Create Kit Draft Broadcast for New Blog Posts
+name: Send Kit Broadcast for New Blog Posts
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 jobs:
-  create-kit-draft:
+  send-kit-broadcast:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -57,7 +57,7 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create Kit draft broadcast(s)
+      - name: Send Kit broadcast(s)
         if: steps.find_posts.outputs.has_posts == 'true'
         uses: actions/github-script@v7
         env:
@@ -173,6 +173,8 @@ jobs:
                 `<p><a href="${escapeHtml(postUrl)}">Read the full post &rarr;</a></p>`,
               ].join('\n');
 
+              const sendAt = new Date(Date.now() + 60_000).toISOString();
+
               const res = await fetch('https://api.kit.com/v4/broadcasts', {
                 method: 'POST',
                 headers: {
@@ -182,9 +184,10 @@ jobs:
                 body: JSON.stringify({
                   subject: title,
                   preview_text: summary,
-                  description: `Draft for blog post: ${slug}`,
+                  description: `Automated broadcast for blog post: ${slug}`,
                   content: emailHtml,
                   public: false,
+                  send_at: sendAt,
                 }),
               });
 
@@ -196,6 +199,6 @@ jobs:
 
               const result = await res.json();
               const broadcastId = result?.broadcast?.id;
-              core.info(`Created Kit draft broadcast #${broadcastId || 'unknown'} for "${title}" (${postUrl}).`);
+              core.info(`Scheduled Kit broadcast #${broadcastId || 'unknown'} to send at ${sendAt} for "${title}" (${postUrl}).`);
             }
 
