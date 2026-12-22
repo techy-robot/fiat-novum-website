@@ -622,6 +622,12 @@
           "name": "Icon",
           "displayName": "Icon",
           "componentImportPath": "@/components/UI/Icon"
+        },
+        {
+          "id": "yI72Ea76uS6j",
+          "name": "NewsletterSubscribe",
+          "displayName": "NewsletterSubscribe",
+          "componentImportPath": "@/components/ContentComponents/NewsletterSubscribe"
         }
       ],
       "customFunctions": []

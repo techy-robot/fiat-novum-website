@@ -7,6 +7,7 @@ import TwinklingStar from "@/components/Stars/TwinklingStar";
 import Breadcrumbs from "@/components/UI/Breadcrumbs";
 import Icon from "@/components/UI/Icon";
 import Callout from "@/components/ContentComponents/Callout";
+import NewsletterSubscribe from "@/components/ContentComponents/NewsletterSubscribe";
 import { KofiCallout } from "@/components/Kofi/KofiCallout";
 import { KofiOverlay } from "@/components/Kofi/KofiOverlay";
 
@@ -196,6 +197,29 @@ PLASMIC.registerComponent(Callout, {
   styleSections: true,
 });
 
+PLASMIC.registerComponent(NewsletterSubscribe, {
+  name: 'NewsletterSubscribe',
+  displayName: 'Newsletter Subscribe',
+  description: 'Blog email signup form powered by Kit with an optional RSS feed link.',
+  section: 'Content',
+  importPath: '@/components/ContentComponents/NewsletterSubscribe',
+  isDefaultExport: true,
+  props: {
+    title: { type: 'string', displayName: 'Title', defaultValue: 'Get new posts by email' },
+    description: {
+      type: 'string',
+      displayName: 'Description',
+      defaultValue: 'Occasional engineering writeups, builds, and release notes.',
+    },
+    buttonText: { type: 'string', displayName: 'Button Text', defaultValue: 'Subscribe' },
+    showFirstName: { type: 'boolean', displayName: 'Show First Name', defaultValue: true },
+    showRssLink: { type: 'boolean', displayName: 'Show RSS Link', defaultValue: true },
+    rssUrl: { type: 'string', displayName: 'RSS URL', defaultValue: '/rss.xml', advanced: true },
+    embedded: { type: 'boolean', displayName: 'Embedded (no outer card)', defaultValue: false, advanced: true },
+  },
+  styleSections: true,
+});
+
 PLASMIC.registerComponent(KofiCallout, {
   name: 'KofiCallout',
   displayName: 'Ko-fi Callout',
@@ -205,6 +229,7 @@ PLASMIC.registerComponent(KofiCallout, {
     title: { type: 'string', displayName: 'Title', defaultValue: 'Enjoyed this article?' },
     description: { type: 'string', displayName: 'Description', defaultValue: 'Support independent engineering projects, prototypes, and open-source writeups.' },
     buttonText: { type: 'string', displayName: 'Button Text', defaultValue: 'Support My Projects' },
+    showNewsletter: { type: 'boolean', displayName: 'Show Newsletter', defaultValue: true },
   },
   styleSections: true,
 });
