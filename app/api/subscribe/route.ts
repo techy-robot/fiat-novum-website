@@ -85,13 +85,11 @@ export async function POST(request: Request) {
     } | null;
 
     if (createData?.subscriber?.state === 'cancelled') {
-      const resubscribeUrl = process.env.KIT_FORM_URL || undefined;
       return NextResponse.json(
         {
-          error: resubscribeUrl
-            ? 'This email was previously unsubscribed. Please use Kit\'s confirmation page to re-subscribe.'
-            : 'This email was previously unsubscribed and cannot be re-added automatically.',
-          resubscribeUrl,
+          error:
+            'This email was previously unsubscribed and cannot be re-added automatically. Please contact us to be re-subscribed.',
+          resubscribeUrl: '/contact',
         },
         { status: 409 }
       );

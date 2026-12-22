@@ -180,11 +180,9 @@ export default function NewsletterSubscribe({
                 {" "}
                 <a
                   href={resubscribeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   style={{ color: "inherit", textDecoration: "underline" }}
                 >
-                  Re-subscribe here
+                  Contact us
                 </a>
               </>
             )}
