@@ -484,6 +484,24 @@
           "cssFilePath": "plasmic/fiat_novum/PlasmicPageSupport404.module.css",
           "scheme": "blackbox",
           "componentType": "component"
+        },
+        {
+          "id": "riYauXw9JJ3G",
+          "name": "ConfirmSubscription",
+          "type": "managed",
+          "projectId": "77YCnrwhevb2XmBSeMeRKC",
+          "renderModuleFilePath": "plasmic/fiat_novum/PlasmicConfirmSubscription.tsx",
+          "importSpec": {
+            "modulePath": "../app/confirm-subscription/page.tsx"
+          },
+          "cssFilePath": "plasmic/fiat_novum/PlasmicConfirmSubscription.module.css",
+          "scheme": "blackbox",
+          "componentType": "page",
+          "path": "/confirm-subscription",
+          "rsc": {
+            "serverModulePath": "plasmic/fiat_novum/PlasmicConfirmSubscriptionServer.tsx",
+            "clientModulePath": "../app/confirm-subscription/page-client.tsx"
+          }
         }
       ],
       "icons": [
