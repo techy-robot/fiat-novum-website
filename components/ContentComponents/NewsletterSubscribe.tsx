@@ -39,6 +39,7 @@ export default function NewsletterSubscribe({
   const [website, setWebsite] = React.useState("");
   const [status, setStatus] = React.useState<SubmitState>("idle");
   const [message, setMessage] = React.useState("");
+  const [resubscribeUrl, setResubscribeUrl] = React.useState<string | null>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,6 +54,7 @@ export default function NewsletterSubscribe({
 
     setStatus("loading");
     setMessage("");
+    setResubscribeUrl(null);
 
     try {
       const response = await fetch("/api/subscribe", {
@@ -69,11 +71,13 @@ export default function NewsletterSubscribe({
         ok?: boolean;
         message?: string;
         error?: string;
+        resubscribeUrl?: string;
       };
 
       if (!response.ok) {
         setStatus("error");
         setMessage(data.error || "Could not subscribe right now. Please try again.");
+        setResubscribeUrl(data.resubscribeUrl || null);
         return;
       }
 
@@ -169,7 +173,22 @@ export default function NewsletterSubscribe({
       {status === "error" && (
         <p className={`${styles.status} ${styles.statusError}`} role="alert" aria-live="polite">
           <IconAlertCircle size={16} stroke={2} aria-hidden="true" />
-          <span>{message}</span>
+          <span>
+            {message}
+            {resubscribeUrl && (
+              <>
+                {" "}
+                <a
+                  href={resubscribeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "inherit", textDecoration: "underline" }}
+                >
+                  Re-subscribe here
+                </a>
+              </>
+            )}
+          </span>
         </p>
       )}
     </>

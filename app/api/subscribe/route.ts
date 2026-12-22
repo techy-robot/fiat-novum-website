@@ -80,6 +80,23 @@ export async function POST(request: Request) {
       );
     }
 
+    const createData = (await createRes.json().catch(() => null)) as {
+      subscriber?: { state?: string };
+    } | null;
+
+    if (createData?.subscriber?.state === 'cancelled') {
+      const resubscribeUrl = process.env.KIT_FORM_URL || undefined;
+      return NextResponse.json(
+        {
+          error: resubscribeUrl
+            ? 'This email was previously unsubscribed. Please use Kit\'s confirmation page to re-subscribe.'
+            : 'This email was previously unsubscribed and cannot be re-added automatically.',
+          resubscribeUrl,
+        },
+        { status: 409 }
+      );
+    }
+
     // 2. Enroll the subscriber in the configured Kit Form to trigger double opt-in & welcome flow
     const formRes = await fetch(
       `${KIT_API_BASE}/forms/${encodeURIComponent(formId)}/subscribers`,
