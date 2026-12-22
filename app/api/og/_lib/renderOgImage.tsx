@@ -6,25 +6,23 @@ const MINT_GREEN = '#00FFA5';
 const BRAND_SOFT = '#45ABB7';
 const DEEP_BLACK = '#000000';
 
-let cachedFonts:
-  | { tarsBuffer?: Buffer; nunitoBuffer?: Buffer }
-  | null = null;
+let tarsBuffer: Buffer | undefined;
+let nunitoBuffer: Buffer | undefined;
 
-function loadOgFonts() {
-  if (cachedFonts) return cachedFonts;
+try {
+  const fontsDir = path.join(process.cwd(), 'app/api/og/_fonts');
+  tarsBuffer = fs.readFileSync(path.join(fontsDir, 'TarsMonoSmooth.ttf'));
+  nunitoBuffer = fs.readFileSync(path.join(fontsDir, 'Nunito-Regular.ttf'));
+} catch (error) {
+  console.warn('Could not load custom OG fonts, falling back to system defaults:', error);
+}
 
-  let tarsBuffer: Buffer | undefined;
-  let nunitoBuffer: Buffer | undefined;
-  try {
-    const fontsDir = path.join(process.cwd(), 'app/api/og/_fonts');
-    tarsBuffer = fs.readFileSync(path.join(fontsDir, 'TarsMonoSmooth.ttf'));
-    nunitoBuffer = fs.readFileSync(path.join(fontsDir, 'Nunito-Regular.ttf'));
-  } catch (error) {
-    console.warn('Could not load custom OG fonts, falling back to system defaults:', error);
-  }
-
-  cachedFonts = { tarsBuffer, nunitoBuffer };
-  return cachedFonts;
+const fontOptions: Array<{ name: string; data: Buffer; style: 'normal' }> = [];
+if (tarsBuffer) {
+  fontOptions.push({ name: 'TarsMono', data: tarsBuffer, style: 'normal' });
+}
+if (nunitoBuffer) {
+  fontOptions.push({ name: 'Nunito', data: nunitoBuffer, style: 'normal' });
 }
 
 export interface RenderOgImageOptions {
@@ -35,15 +33,6 @@ export interface RenderOgImageOptions {
 
 /** Render a 1200x630 Open Graph card using Satori/ImageResponse. */
 export function renderOgImage({ title, summary, routeLabel }: RenderOgImageOptions) {
-  const { tarsBuffer, nunitoBuffer } = loadOgFonts();
-
-  const fontOptions = [];
-  if (tarsBuffer) {
-    fontOptions.push({ name: 'TarsMono', data: tarsBuffer, style: 'normal' as const });
-  }
-  if (nunitoBuffer) {
-    fontOptions.push({ name: 'Nunito', data: nunitoBuffer, style: 'normal' as const });
-  }
 
   return new ImageResponse(
     (
