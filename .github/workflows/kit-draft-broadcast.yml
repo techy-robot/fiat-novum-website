@@ -1,0 +1,201 @@
+name: Create Kit Draft Broadcast for New Blog Posts
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'content/blog/*.mdx'
+  workflow_dispatch:
+    inputs:
+      post_path:
+        description: 'Relative path to a blog post MDX file (e.g. content/blog/my-post.mdx)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  create-kit-draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find newly added blog posts
+        id: find_posts
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          MANUAL_POST_PATH: ${{ github.event.inputs.post_path }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            FILES="$MANUAL_POST_PATH"
+          else
+            if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              FILES=$(git diff-tree --no-commit-id --name-only --diff-filter=A -r "$AFTER_SHA" -- 'content/blog/*.mdx')
+            else
+              FILES=$(git diff --name-only --diff-filter=A "$BEFORE_SHA" "$AFTER_SHA" -- 'content/blog/*.mdx')
+            fi
+          fi
+
+          if [ -z "$FILES" ]; then
+            echo "No newly added blog posts found."
+            echo "has_posts=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Found blog post(s):"
+            echo "$FILES"
+            echo "has_posts=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "files<<EOF"
+              echo "$FILES"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create Kit draft broadcast(s)
+        if: steps.find_posts.outputs.has_posts == 'true'
+        uses: actions/github-script@v7
+        env:
+          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+          SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://www.fiatnovum.com' }}
+          POST_FILES: ${{ steps.find_posts.outputs.files }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            const apiKey = process.env.KIT_API_KEY;
+            if (!apiKey) {
+              core.setFailed('Missing KIT_API_KEY repository secret. Add it in Settings → Secrets and variables → Actions.');
+              return;
+            }
+
+            const siteUrl = (process.env.SITE_URL || 'https://www.fiatnovum.com').replace(/\/+$/, '');
+            const files = (process.env.POST_FILES || '')
+              .split('\n')
+              .map(f => f.trim())
+              .filter(Boolean);
+
+            function escapeHtml(value) {
+              return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+            }
+
+            function parseFrontmatter(content) {
+              const normalized = content.replace(/\r\n/g, '\n');
+              const match = normalized.match(/^---\n([\s\S]*?)\n---/);
+              if (!match) return {};
+
+              const lines = match[1].split('\n');
+              const data = {};
+              let i = 0;
+
+              while (i < lines.length) {
+                const line = lines[i];
+                const kv = line.match(/^([A-Za-z0-9_]+):\s*(.*)$/);
+                if (!kv) {
+                  i++;
+                  continue;
+                }
+
+                const key = kv[1];
+                let rawVal = kv[2].trim();
+
+                if (rawVal === '>-' || rawVal === '>' || rawVal === '|-' || rawVal === '|') {
+                  const blockLines = [];
+                  i++;
+                  while (i < lines.length && (/^\s+/.test(lines[i]) || lines[i].trim() === '')) {
+                    blockLines.push(lines[i].trim());
+                    i++;
+                  }
+                  const joiner = rawVal.startsWith('>') ? ' ' : '\n';
+                  data[key] = blockLines.join(joiner).replace(/\s+/g, ' ').trim();
+                  continue;
+                }
+
+                if (
+                  (rawVal.startsWith('"') && rawVal.endsWith('"')) ||
+                  (rawVal.startsWith("'") && rawVal.endsWith("'"))
+                ) {
+                  rawVal = rawVal.slice(1, -1);
+                }
+
+                data[key] = rawVal;
+                i++;
+              }
+
+              return data;
+            }
+
+            for (const filePath of files) {
+              if (!fs.existsSync(filePath)) {
+                core.warning(`Skipping missing file: ${filePath}`);
+                continue;
+              }
+
+              const raw = fs.readFileSync(filePath, 'utf8');
+              const frontmatter = parseFrontmatter(raw);
+              const slug = path.basename(filePath, '.mdx');
+              const title = frontmatter.title || slug;
+              const summary = frontmatter.summary || `Read ${title} on Fiat Novum.`;
+              const publishDate = frontmatter.publishDate;
+
+              if (!publishDate || !/^\d{4}-\d{2}-\d{2}$/.test(publishDate)) {
+                core.warning(`Skipping ${filePath}: missing or invalid publishDate ("${publishDate || ''}").`);
+                continue;
+              }
+
+              const [year, month, day] = publishDate.split('-');
+              const postUrl = `${siteUrl}/blog/${year}/${month}/${day}/${slug}`;
+
+              let coverHtml = '';
+              if (frontmatter.cover) {
+                const isAbsolute = /^https?:\/\//i.test(frontmatter.cover);
+                const coverUrl = isAbsolute
+                  ? frontmatter.cover
+                  : `${siteUrl}${frontmatter.cover.startsWith('/') ? '' : '/'}${frontmatter.cover}`;
+                coverHtml = `<p><img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(title)}" style="max-width:100%;height:auto;border-radius:8px;" /></p>\n`;
+              }
+
+              const emailHtml = [
+                coverHtml,
+                `<h2>${escapeHtml(title)}</h2>`,
+                `<p>${escapeHtml(summary)}</p>`,
+                `<p><a href="${escapeHtml(postUrl)}">Read the full post &rarr;</a></p>`,
+              ].join('\n');
+
+              const res = await fetch('https://api.kit.com/v4/broadcasts', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-Kit-Api-Key': apiKey,
+                },
+                body: JSON.stringify({
+                  subject: title,
+                  preview_text: summary,
+                  description: `Draft for blog post: ${slug}`,
+                  content: emailHtml,
+                  public: false,
+                }),
+              });
+
+              if (!res.ok) {
+                const errorText = await res.text();
+                core.setFailed(`Kit API error (${res.status}) for ${filePath}: ${errorText}`);
+                return;
+              }
+
+              const result = await res.json();
+              const broadcastId = result?.broadcast?.id;
+              core.info(`Created Kit draft broadcast #${broadcastId || 'unknown'} for "${title}" (${postUrl}).`);
+            }
+

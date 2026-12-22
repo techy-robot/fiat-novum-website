@@ -6,6 +6,7 @@ import keystaticConfig from '@/keystatic.config';
 // Import components (with client wrappers)
 import { ClientBlog } from './page-client';
 import BlogCard from '@/components/Cards/CardsBlogCard';
+import NewsletterSubscribe from '@/components/ContentComponents/NewsletterSubscribe';
 
 import { BlogCardProps } from '@/types/blog';
 
@@ -43,23 +44,26 @@ export default async function BlogIndexPage() {
   return (
     <ClientBlog 
       postListSlot={
-        <div className={styles.autoGrid}>
-          {posts.map((post) => (
-            <Link 
-              href={post.url} 
-              key={post.url} 
-              className={styles.cardLink}
-            >
-              <BlogCard 
-                title={post.title}
-                summary={post.summary}
-                date={post.date}
-                coverImage={post.cover}
-                coverAlignment={post.coverAlignment}
-              />
-            </Link>
-          ))}
-        </div>
+        <>
+          <div className={styles.autoGrid}>
+            {posts.map((post) => (
+              <Link 
+                href={post.url} 
+                key={post.url} 
+                className={styles.cardLink}
+              >
+                <BlogCard 
+                  title={post.title}
+                  summary={post.summary}
+                  date={post.date}
+                  coverImage={post.cover}
+                  coverAlignment={post.coverAlignment}
+                />
+              </Link>
+            ))}
+          </div>
+          <NewsletterSubscribe />
+        </>
       }
     />
   );

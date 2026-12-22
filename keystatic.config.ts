@@ -146,6 +146,7 @@ export default config({
       owner: 'techy-robot',
       name: 'fiat-novum-website',
     },
+    branchPrefix: 'content/',
   },
   /*storage: {
     kind: 'local', 

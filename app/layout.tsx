@@ -60,6 +60,14 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
       "max-snippet": -1
     }
+  },
+  // RSS Auto-discovery
+  alternates: {
+    types: {
+      "application/rss+xml": [
+        { url: "/rss.xml", title: "Fiat Novum Engineering Blog" }
+      ]
+    }
   }
 };
 export default function RootLayout({

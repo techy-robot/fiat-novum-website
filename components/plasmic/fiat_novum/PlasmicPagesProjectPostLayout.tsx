@@ -250,6 +250,7 @@ function PlasmicPagesProjectPostLayout__RenderFunc(props: {
           description={
             "Support independent engineering projects, prototypes, and open-source writeups."
           }
+          showNewsletter={true}
           title={"Enjoyed this article?"}
         />
       </div>
