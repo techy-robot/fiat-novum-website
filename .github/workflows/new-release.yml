@@ -11,6 +11,9 @@ permissions:
 jobs:
   create-blog-post:
     runs-on: ubuntu-latest
+    outputs:
+      blog_post_path: ${{ steps.generate_post.outputs.blog_post_path }}
+      commit_sha: ${{ steps.commit_push.outputs.commit_sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -42,6 +45,7 @@ jobs:
             const blogPostUrl = `https://www.fiatnovum.com/blog/${year}/${month}/${day}/${postSlug}`;
 
             core.setOutput('blog_post_url', blogPostUrl);
+            core.setOutput('blog_post_path', filename);
 
             // 3. Extract Summary for Keystatic (supports explicit "summary: ..." line or first text paragraph)
             let summary = '';
@@ -186,3 +190,11 @@ jobs:
             } catch (err) {
               console.error(`Failed to update release notes: ${err.message}`);
             }
+  email:
+    needs: create-blog-post
+    uses: ./.github/workflows/kit-draft-broadcast.yml
+    secrets: inherit
+    with:
+      post_path: ${{ needs.create-blog-post.outputs.blog_post_path }}
+      commit_sha: ${{ needs.create-blog-post.outputs.commit_sha }}
+      skip_wait: true

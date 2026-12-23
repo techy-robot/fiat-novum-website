@@ -12,6 +12,21 @@ on:
         description: 'Relative path to a blog post MDX file (e.g. content/blog/my-post.mdx)'
         required: true
         type: string
+  workflow_call:
+    inputs:
+      post_path:
+        description: 'Relative path to a blog post MDX file (e.g. content/blog/my-post.mdx)'
+        required: true
+        type: string
+      commit_sha:
+        description: 'Commit SHA containing the blog post (defaults to github.sha)'
+        required: false
+        type: string
+      skip_wait:
+        description: 'Skip polling for Vercel build if caller already waited'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,17 +39,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.commit_sha || github.sha }}
           fetch-depth: 0
 
       - name: Find newly added blog posts
         id: find_posts
         env:
-          EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
-          AFTER_SHA: ${{ github.sha }}
-          MANUAL_POST_PATH: ${{ github.event.inputs.post_path }}
+          AFTER_SHA: ${{ inputs.commit_sha || github.sha }}
+          MANUAL_POST_PATH: ${{ inputs.post_path }}
         run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+          if [ -n "$MANUAL_POST_PATH" ]; then
             FILES="$MANUAL_POST_PATH"
           else
             if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
@@ -59,11 +74,11 @@ jobs:
           fi
 
       - name: Wait for Vercel Build
-        if: steps.find_posts.outputs.has_posts == 'true'
+        if: steps.find_posts.outputs.has_posts == 'true' && inputs.skip_wait != true
         uses: actions/github-script@v7
         with:
           script: |
-            const sha = '${{ github.sha }}';
+            const sha = '${{ inputs.commit_sha || github.sha }}';
 
             console.log(`Polling for Vercel production deployment of blog commit: ${sha}...`);
             let targetUrl = null;
