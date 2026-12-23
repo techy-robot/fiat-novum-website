@@ -9,6 +9,7 @@ import { mdxComponents } from '@/components/ContentComponents/mdxComponents';
 import { KofiOverlay } from '@/components/Kofi/KofiOverlay';
 import CardsMetadataDisplay from '@/components/CardsMetadataDisplay';
 import { resolveMetadata } from '@/lib/contentUtils';
+import { buildOgImageUrl } from '@/lib/og';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -41,8 +42,14 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
 
   if (!post) return { title: "Post Not Found" };
 
-  // Construct the absolute path to the generated open graph image
-  const ogImageUrl = `/api/og/blog/${year}/${month}/${day}/${post.slug}`;
+  // Build unified Open Graph image URL
+  const ogImageUrl = buildOgImageUrl({
+    title: post.entry.title,
+    summary: post.entry.summary,
+    image: post.entry.cover,
+    align: post.entry.coverAlignment,
+    path: `/blog/${year}/${month}/${day}/${post.slug}`,
+  });
 
   const { keywords } = await resolveMetadata(post.entry.tags, post.entry.skills);
 
@@ -106,7 +113,11 @@ export default async function BlogPostPage({ params }: RouteParams) {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.entry.title,
-    image: post.entry.cover || `${siteUrl}/default-blog-og.jpg`,
+    image: post.entry.cover || `${siteUrl}${buildOgImageUrl({
+      title: post.entry.title,
+      summary: post.entry.summary,
+      path: `/blog/${year}/${month}/${day}/${post.slug}`,
+    })}`,
     datePublished: post.entry.publishDate,
     author: {
       '@type': 'Person',
