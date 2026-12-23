@@ -163,15 +163,16 @@ jobs:
                 const coverUrl = isAbsolute
                   ? frontmatter.cover
                   : `${siteUrl}${frontmatter.cover.startsWith('/') ? '' : '/'}${frontmatter.cover}`;
-                coverHtml = `<p><img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(title)}" style="max-width:100%;height:auto;border-radius:8px;" /></p>\n`;
+                coverHtml = `<p style="margin:0 0 20px 0;"><img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;" /></p>`;
               }
 
               const emailHtml = [
+                `<p style="margin:0 0 10px 0;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#45ABB7;">New Content Alert</p>`,
                 coverHtml,
-                `<h2>${escapeHtml(title)}</h2>`,
-                `<p>${escapeHtml(summary)}</p>`,
-                `<p><a href="${escapeHtml(postUrl)}">Read the full post &rarr;</a></p>`,
-              ].join('\n');
+                `<h2 style="margin:0 0 12px 0;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:22px;line-height:1.3;color:#00FFA5;">${escapeHtml(title)}</h2>`,
+                `<p style="margin:0 0 24px 0;font-size:16px;line-height:1.65;color:#D5D5D5;">${escapeHtml(summary)}</p>`,
+                `<p style="margin:0;"><a class="cta-btn" href="${escapeHtml(postUrl)}" style="display:inline-block;background-color:#00FFA5;color:#090D10;text-decoration:none;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:14px;font-weight:700;padding:12px 22px;border-radius:12px;">Read the full post &rarr;</a></p>`,
+              ].filter(Boolean).join('\n');
 
               const sendAt = new Date(Date.now() + 60_000).toISOString();
 
@@ -185,6 +186,7 @@ jobs:
                   subject: title,
                   preview_text: summary,
                   description: `Automated broadcast for blog post: ${slug}`,
+                  email_template_id: 5805182,
                   content: emailHtml,
                   public: false,
                   send_at: sendAt,
