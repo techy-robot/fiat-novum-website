@@ -10,6 +10,8 @@ Plasmic generates a majority of the code, which is then pushed to [Gitƕb](https
 
 The project is then compiled by the [Vercel](https://vercel.com) free plan, and published to my domain.
 
+Kit handles email subscriptions
+
 
 ## Dev work
 

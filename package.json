@@ -21,7 +21,7 @@
     "@plasmicpkgs/plasmic-nav": "^0.0.213",
     "@plasmicpkgs/react-aria": "^0.0.175",
     "@plasmicpkgs/react-awesome-reveal": "^3.8.256",
-    "@plasmicpkgs/react-slick": "^0.0.266",
+    "@plasmicpkgs/react-slick": "^0.0.291",
     "@plasmicpkgs/rive": "^0.0.31",
     "@tabler/icons-react": "^3.41.1",
     "@tiptap/core": "^3.22.3",
@@ -64,6 +64,7 @@
   "overrides": {
     "@react-stately/combobox": "^3.14.0",
     "@plasmicapp/host": "$@plasmicapp/host",
-    "@plasmicapp/react-web": "$@plasmicapp/react-web"
+    "@plasmicapp/react-web": "$@plasmicapp/react-web",
+    "use-sync-external-store": "^1.6.0"
   }
 }

@@ -1,4 +1,4 @@
-name: Create Kit Draft Broadcast for New Blog Posts
+name: Send Kit Broadcast for New Blog Posts
 
 on:
   push:
@@ -12,28 +12,44 @@ on:
         description: 'Relative path to a blog post MDX file (e.g. content/blog/my-post.mdx)'
         required: true
         type: string
+  workflow_call:
+    inputs:
+      post_path:
+        description: 'Relative path to a blog post MDX file (e.g. content/blog/my-post.mdx)'
+        required: true
+        type: string
+      commit_sha:
+        description: 'Commit SHA containing the blog post (defaults to github.sha)'
+        required: false
+        type: string
+      skip_wait:
+        description: 'Skip polling for Vercel build if caller already waited'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  deployments: read
 
 jobs:
-  create-kit-draft:
+  send-kit-broadcast:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.commit_sha || github.sha }}
           fetch-depth: 0
 
       - name: Find newly added blog posts
         id: find_posts
         env:
-          EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
-          AFTER_SHA: ${{ github.sha }}
-          MANUAL_POST_PATH: ${{ github.event.inputs.post_path }}
+          AFTER_SHA: ${{ inputs.commit_sha || github.sha }}
+          MANUAL_POST_PATH: ${{ inputs.post_path }}
         run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+          if [ -n "$MANUAL_POST_PATH" ]; then
             FILES="$MANUAL_POST_PATH"
           else
             if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
@@ -57,7 +73,64 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Create Kit draft broadcast(s)
+      - name: Wait for Vercel Build
+        if: steps.find_posts.outputs.has_posts == 'true' && inputs.skip_wait != true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = '${{ inputs.commit_sha || github.sha }}';
+
+            console.log(`Polling for Vercel production deployment of blog commit: ${sha}...`);
+            let targetUrl = null;
+            const maxAttempts = 30; // 5 minutes polling
+
+            for (let i = 0; i < maxAttempts; i++) {
+              try {
+                const deployments = await github.rest.repos.listDeployments({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  sha: sha,
+                });
+
+                if (deployments.data.length > 0) {
+                  const prodDeployment = deployments.data.find(
+                    (d) => d.environment.toLowerCase().includes('production')
+                  ) || deployments.data[0];
+
+                  const statuses = await github.rest.repos.listDeploymentStatuses({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    deployment_id: prodDeployment.id,
+                  });
+
+                  const failedStatus = statuses.data.find(
+                    (s) => s.state === 'failure' || s.state === 'error'
+                  );
+                  if (failedStatus) {
+                    core.setFailed(`Vercel deployment failed (${failedStatus.state}) for ${sha}. Skipping Kit broadcast.`);
+                    return;
+                  }
+
+                  const successStatus = statuses.data.find((s) => s.state === 'success');
+                  if (successStatus && (successStatus.target_url || successStatus.environment_url)) {
+                    // Prioritize target_url (immutable build snapshot tied to SHA) over environment_url
+                    targetUrl = successStatus.target_url || successStatus.environment_url;
+                    console.log(`Found immutable Vercel deployment URL: ${targetUrl}`);
+                    break;
+                  }
+                }
+              } catch (err) {
+                console.warn(`Error querying deployments: ${err.message}`);
+              }
+              await new Promise((r) => setTimeout(r, 10000));
+            }
+
+            if (!targetUrl) {
+              core.setFailed(`Timed out waiting for Vercel production deployment of ${sha}. Skipping Kit broadcast.`);
+              return;
+            }
+
+      - name: Send Kit broadcast(s)
         if: steps.find_posts.outputs.has_posts == 'true'
         uses: actions/github-script@v7
         env:
@@ -163,15 +236,18 @@ jobs:
                 const coverUrl = isAbsolute
                   ? frontmatter.cover
                   : `${siteUrl}${frontmatter.cover.startsWith('/') ? '' : '/'}${frontmatter.cover}`;
-                coverHtml = `<p><img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(title)}" style="max-width:100%;height:auto;border-radius:8px;" /></p>\n`;
+                coverHtml = `<p style="margin:0 0 20px 0;"><img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;" /></p>`;
               }
 
               const emailHtml = [
+                `<p style="margin:0 0 10px 0;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#45ABB7;">New Content Alert</p>`,
                 coverHtml,
-                `<h2>${escapeHtml(title)}</h2>`,
-                `<p>${escapeHtml(summary)}</p>`,
-                `<p><a href="${escapeHtml(postUrl)}">Read the full post &rarr;</a></p>`,
-              ].join('\n');
+                `<h2 style="margin:0 0 12px 0;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:22px;line-height:1.3;color:#00FFA5;">${escapeHtml(title)}</h2>`,
+                `<p style="margin:0 0 24px 0;font-size:16px;line-height:1.65;color:#D5D5D5;">${escapeHtml(summary)}</p>`,
+                `<p style="margin:0;"><a class="cta-btn" href="${escapeHtml(postUrl)}" style="display:inline-block;background-color:#00FFA5;color:#090D10;text-decoration:none;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:14px;font-weight:700;padding:12px 22px;border-radius:12px;">Read the full post &rarr;</a></p>`,
+              ].filter(Boolean).join('\n');
+
+              const sendAt = new Date(Date.now() + 60_000).toISOString();
 
               const res = await fetch('https://api.kit.com/v4/broadcasts', {
                 method: 'POST',
@@ -182,9 +258,11 @@ jobs:
                 body: JSON.stringify({
                   subject: title,
                   preview_text: summary,
-                  description: `Draft for blog post: ${slug}`,
+                  description: `Automated broadcast for blog post: ${slug}`,
+                  email_template_id: 5805182,
                   content: emailHtml,
                   public: false,
+                  send_at: sendAt,
                 }),
               });
 
@@ -196,6 +274,6 @@ jobs:
 
               const result = await res.json();
               const broadcastId = result?.broadcast?.id;
-              core.info(`Created Kit draft broadcast #${broadcastId || 'unknown'} for "${title}" (${postUrl}).`);
+              core.info(`Scheduled Kit broadcast #${broadcastId || 'unknown'} to send at ${sendAt} for "${title}" (${postUrl}).`);
             }
 
