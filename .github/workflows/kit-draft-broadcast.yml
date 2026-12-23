@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  deployments: read
 
 jobs:
   send-kit-broadcast:
@@ -56,6 +57,63 @@ jobs:
               echo "EOF"
             } >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Wait for Vercel Build
+        if: steps.find_posts.outputs.has_posts == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = '${{ github.sha }}';
+
+            console.log(`Polling for Vercel production deployment of blog commit: ${sha}...`);
+            let targetUrl = null;
+            const maxAttempts = 30; // 5 minutes polling
+
+            for (let i = 0; i < maxAttempts; i++) {
+              try {
+                const deployments = await github.rest.repos.listDeployments({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  sha: sha,
+                });
+
+                if (deployments.data.length > 0) {
+                  const prodDeployment = deployments.data.find(
+                    (d) => d.environment.toLowerCase().includes('production')
+                  ) || deployments.data[0];
+
+                  const statuses = await github.rest.repos.listDeploymentStatuses({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    deployment_id: prodDeployment.id,
+                  });
+
+                  const failedStatus = statuses.data.find(
+                    (s) => s.state === 'failure' || s.state === 'error'
+                  );
+                  if (failedStatus) {
+                    core.setFailed(`Vercel deployment failed (${failedStatus.state}) for ${sha}. Skipping Kit broadcast.`);
+                    return;
+                  }
+
+                  const successStatus = statuses.data.find((s) => s.state === 'success');
+                  if (successStatus && (successStatus.target_url || successStatus.environment_url)) {
+                    // Prioritize target_url (immutable build snapshot tied to SHA) over environment_url
+                    targetUrl = successStatus.target_url || successStatus.environment_url;
+                    console.log(`Found immutable Vercel deployment URL: ${targetUrl}`);
+                    break;
+                  }
+                }
+              } catch (err) {
+                console.warn(`Error querying deployments: ${err.message}`);
+              }
+              await new Promise((r) => setTimeout(r, 10000));
+            }
+
+            if (!targetUrl) {
+              core.setFailed(`Timed out waiting for Vercel production deployment of ${sha}. Skipping Kit broadcast.`);
+              return;
+            }
 
       - name: Send Kit broadcast(s)
         if: steps.find_posts.outputs.has_posts == 'true'
