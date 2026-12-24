@@ -117,7 +117,10 @@ function useResolvedStarPosition(
 
       const parentRect = offsetParent.getBoundingClientRect();
       const starRect = starElement.getBoundingClientRect();
-      const resolvedPosition = { x: starRect.left - parentRect.left, y: starRect.top - parentRect.top };
+      const resolvedPosition = {
+        x: starRect.left - parentRect.left + starRect.width / 2,
+        y: starRect.top - parentRect.top + starRect.height / 2,
+      };
 
       setPosition(resolvedPosition);
 
