@@ -14,11 +14,11 @@ export const CONSTELLATION_SEED_GROUP = "seed";
 export const constellationDefinition: ThingDefinition = {
   id: CONSTELLATION_UNLOCK_KEY,
   matches(event, ctx) {
-    if (
-      event.type !== "item:registered" &&
-      event.type !== "item:unregistered" &&
-      event.type !== "item:collected"
-    ) {
+    // Only evaluate when a star is actually collected. Checking on
+    // `item:registered` or `item:unregistered` causes false unlocks during
+    // route transitions when uncollected seeds unmount/remount around an
+    // already-collected seed (leaving total === 1 && collected === 1).
+    if (event.type !== "item:collected") {
       return false;
     }
 
