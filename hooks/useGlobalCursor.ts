@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { CursorState } from "@/lib/starGame";
+import type { CursorState } from "@/lib/things/geometry";
 
 let cursorState: CursorState = { x: 0, y: 0, inside: false };
 const listeners = new Set<() => void>();

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { CursorState } from "@/lib/starGame";
+import type { CursorState } from "@/lib/things/geometry";
 
 /**
  * Track pointer coordinates relative to a container, adjusting dynamically for window scroll.

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import TwinklingStar from "./TwinklingStar";
 import { useGameState } from "@/hooks/useGameState";
 import styles from "./star-game.module.css";
-import { starGame } from "@/lib/starGame";
+import { things } from "@/lib/things/gamecore";
 
 export interface StarLinkProps extends Omit<React.ComponentPropsWithoutRef<typeof Link>, "children" | "href"> {
   href?: string;
@@ -29,7 +29,7 @@ function getStarLinkCollectionId(href: string, index: number) {
 
 function getStarLinkCollectedCount(href: string) {
   return STAR_POSITIONS.reduce((count, _, index) => {
-    return count + (starGame.isCollected(getStarLinkCollectionId(href, index)) ? 1 : 0);
+    return count + (things.isCollected(getStarLinkCollectionId(href, index)) ? 1 : 0);
   }, 0);
 }
 

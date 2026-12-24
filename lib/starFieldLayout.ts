@@ -1,4 +1,4 @@
-import { hashString } from "./starGame";
+import { hashString } from "./things/storage";
 
 export type StarFieldRole = "seed" | "collectable" | "fixed";
 

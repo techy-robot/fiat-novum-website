@@ -3,7 +3,11 @@
 import React from "react";
 import { motion, useAnimation } from "framer-motion";
 import { IconStarFilled } from "@tabler/icons-react";
-import { DEFAULTS, getLocalCursorPosition, hashString, starGame, type Position, distanceBetween } from "@/lib/starGame";
+import { things } from "@/lib/things/gamecore";
+import { DEFAULTS, distanceBetween, getLocalCursorPosition, type Position } from "@/lib/things/geometry";
+import { CONSTELLATION_SEED_GROUP } from "@/lib/things/items/constellation";
+import { ensureThingsRegistered } from "@/lib/things/registry";
+import { hashString } from "@/lib/things/storage";
 import { useGlobalCursor } from "@/hooks/useGlobalCursor";
 import { useGameState } from "@/hooks/useGameState";
 import styles from "./star-game.module.css";
@@ -175,8 +179,9 @@ function useTwinklingStarCollection(collectionId?: string): TwinklingStarCollect
   useIsomorphicLayoutEffect(() => {
     if (!collectionId) return;
 
-    starGame.hydrate();
-    const persisted = starGame.isCollected(collectionId);
+    ensureThingsRegistered();
+    things.hydrate();
+    const persisted = things.isCollected(collectionId);
     setIsCollected(persisted);
     setIsGone(persisted);
     setIsReady(true);
@@ -302,7 +307,7 @@ function CallbackTwinklingStar({
     setIsCollected(true);
 
     if (starId) {
-      starGame.markCollected(starId);
+      things.markCollected(starId);
     }
 
     const basePosition = basePositionRef.current ?? { x: 0, y: 0 };
@@ -351,9 +356,10 @@ function ProximityTwinklingStar({
   React.useEffect(() => {
     if (!isReady || interactionMode !== "seed" || !starId) return;
 
-    starGame.registerSeedStar(starId);
+    ensureThingsRegistered();
+    things.registerGroupItem(CONSTELLATION_SEED_GROUP, starId);
     return () => {
-      starGame.unregisterSeedStar(starId);
+      things.unregisterGroupItem(CONSTELLATION_SEED_GROUP, starId);
     };
   }, [starId, interactionMode, isReady]);
 
@@ -388,9 +394,9 @@ function ProximityTwinklingStar({
       setIsCollected(true);
       if (starId) {
         if (interactionMode === "seed") {
-          starGame.markSeedCollected(starId);
+          things.markCollected(starId, CONSTELLATION_SEED_GROUP);
         } else {
-          starGame.markCollected(starId);
+          things.markCollected(starId);
         }
       }
 
