@@ -239,10 +239,10 @@ function TwinklingStarShell({
   ...rest
 }: TwinklingStarShellProps) {
 /* eslint-enable @typescript-eslint/no-unused-vars */
-  if (isGone) return null;
-
   const starId = useStableStarId(collectionId, x, y);
   const motionSeed = React.useMemo(() => hashString(starId), [starId]);
+
+  if (isGone) return null;
 
   // Desynchronize star animations deterministically using the star's unique ID:
   //
