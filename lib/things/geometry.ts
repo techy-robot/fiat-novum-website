@@ -11,6 +11,10 @@ export type CursorState = {
   x: number;
   y: number;
   inside: boolean;
+  /** Pointer source from the most recent event (e.g. "mouse", "touch", "pen"). */
+  pointerType?: string;
+  /** Monotonically increasing counter bumped on pointerdown so repeated taps trigger updates. */
+  downSequence?: number;
 };
 
 /** 2D point used for cursor and element positions. */
