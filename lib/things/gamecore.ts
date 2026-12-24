@@ -72,6 +72,7 @@ class ThingsStore {
     unlock: (id) => this.unlock(id),
     lock: (id) => this.lock(id),
     isCollected: (id) => this.isCollected(id),
+    areAllCollected: (ids) => this.areAllCollected(ids),
     collect: (id, group) => this.markCollected(id, group),
     getGroupCounts: (group) => this.getGroupCounts(group),
   };
@@ -325,6 +326,14 @@ class ThingsStore {
   /** Check whether an item has been collected on this device. */
   isCollected(id: string): boolean {
     return this.collected.has(hashId(id));
+  }
+
+  /**
+   * Check whether every ID in an explicit manifest has been collected on this device.
+   * Reads directly from persisted hashes so multi-page puzzles work regardless of what is mounted.
+   */
+  areAllCollected(ids: readonly string[]): boolean {
+    return ids.length > 0 && ids.every((id) => this.isCollected(id));
   }
 
   /**

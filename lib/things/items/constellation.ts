@@ -7,17 +7,23 @@ import type { ThingDefinition } from "../types";
 export const CONSTELLATION_SEED_GROUP = "seed";
 
 /**
+ * Explicit minimum number of seeds required to unlock the constellation.
+ * Declaring this here prevents partial mounts/unmounts across route transitions
+ * from falsely shrinking the denominator.
+ *
+ * For future multi-page puzzles with explicit IDs, prefer `ctx.areAllCollected(REQUIRED_IDS)`
+ * so progress is checked directly against persisted hashes regardless of what is mounted.
+ */
+export const CONSTELLATION_SEED_COUNT = 3;
+
+/**
  * First registered easter-egg trigger.
  * Only this tiny predicate ships in the initial bundle; the unlocked module is
- * dynamically imported once every mounted seed star has been collected.
+ * dynamically imported once all required seed stars have been collected.
  */
 export const constellationDefinition: ThingDefinition = {
   id: CONSTELLATION_UNLOCK_KEY,
   matches(event, ctx) {
-    // Only evaluate when a star is actually collected. Checking on
-    // `item:registered` or `item:unregistered` causes false unlocks during
-    // route transitions when uncollected seeds unmount/remount around an
-    // already-collected seed (leaving total === 1 && collected === 1).
     if (event.type !== "item:collected") {
       return false;
     }
@@ -27,7 +33,8 @@ export const constellationDefinition: ThingDefinition = {
     }
 
     const { total, collected } = ctx.getGroupCounts(CONSTELLATION_SEED_GROUP);
-    return total > 0 && total === collected;
+    const required = Math.max(CONSTELLATION_SEED_COUNT, total);
+    return required > 0 && collected >= required;
   },
   load: () => import("./constellation-module"),
 };

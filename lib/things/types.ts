@@ -24,6 +24,8 @@ export type ThingContext = {
   unlock(id: string): void;
   lock(id: string): void;
   isCollected(id: string): boolean;
+  /** Return true when every ID in a manifest has been collected (works across pages). */
+  areAllCollected(ids: readonly string[]): boolean;
   collect(id: string, group?: string): void;
   getGroupCounts(group: string): GroupCounts;
 };
