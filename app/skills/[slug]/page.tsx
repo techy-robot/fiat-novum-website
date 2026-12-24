@@ -6,12 +6,13 @@ import keystaticConfig from '@/keystatic.config';
 import BlogPostLayout from '@/components/Pages/PagesBlogPostLayout';
 // Use the React Server Component version of MDXRemote
 import { MDXRemote } from 'next-mdx-remote/rsc'; 
+import { mdxComponents } from '@/components/ContentComponents/mdxComponents';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
 // Define our URL parameters
 interface RouteParams {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 // Generate Static Routes for each skill
@@ -25,7 +26,7 @@ export async function generateStaticParams() {
 
 // Generate SEO Metadata Dynamically
 export async function generateMetadata({ params }: RouteParams): Promise<Metadata> {
-  const { slug } = params;
+  const { slug } = await params;
   
   // Use .read() for a direct lookup instead of filtering through .all()
   const skill = await reader.collections.skills.read(slug);
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
 
 // Render the Page
 export default async function SkillPage({ params }: RouteParams) {
-  const { slug } = params;
+  const { slug } = await params;
 
   // Fetch the specific skill entry directly via its slug
   const skill = await reader.collections.skills.read(slug);
@@ -49,14 +50,23 @@ export default async function SkillPage({ params }: RouteParams) {
     notFound(); 
   }
 
-  // Extract the raw MDX content string from the skill entry
-  const mdxContentStr = await skill.content(); 
+  // Extract the raw description string from the skill entry
+  const descriptionStr = skill.description || "";
 
   return (
     <BlogPostLayout 
       title={skill.name}
       contentSlot={
-        <MDXRemote source={mdxContentStr} />
+        <article
+          className="plasmic_default_styles root_reset_77YCnrwhevb2XmBSeMeRKC root_reset_77YCnrwhevb2XmBSeMeRKC_tags"
+          style={{
+            overflowWrap: "break-word",
+            maxWidth: "100%",
+            minWidth: 0,
+          }}
+        >
+          <MDXRemote source={descriptionStr} components={mdxComponents} options={{ blockJS: false }} />
+        </article>
       } 
     />
   );

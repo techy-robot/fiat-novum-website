@@ -4,10 +4,13 @@ import { createReader } from '@keystatic/core/reader';
 import keystaticConfig from '@/keystatic.config'; 
 
 // Import components (with client wrappers)
-import BlogIndexLayout from '@/components/Pages/PagesBlogIndexLayout';
+import { ClientBlog } from './page-client';
 import BlogCard from '@/components/Cards/CardsBlogCard';
+import NewsletterSubscribe from '@/components/ContentComponents/NewsletterSubscribe';
 
 import { BlogCardProps } from '@/types/blog';
+
+import styles from '@/styles/grid-layout.module.css';
 
 // Basic metadata, no complex opengraph logic
 export const metadata: Metadata = {
@@ -17,25 +20,21 @@ export const metadata: Metadata = {
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
-// Slugify function
-const slugify = (text: string) => 
-  text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-
 export default async function BlogIndexPage() {
   // Fetch all blog posts and sort by date
   const rawPosts = await reader.collections.posts.all();
 
   const posts: BlogCardProps[] = rawPosts.map((post) => {
-    const { title, publishDate, summary, cover } = post.entry;
+    const { title, publishDate, summary, cover, coverAlignment } = post.entry;
     const [year, month, day] = (publishDate || "2026-01-01").split('-');
-    const safeSlug = slugify(title || post.slug);
     
     return {
       title: title || "Untitled",
       summary: summary || "No Summary",
       date: publishDate || "No Date",
       cover: cover || undefined,
-      url: `/blog/${year}/${month}/${day}/${safeSlug}`
+      coverAlignment: coverAlignment || undefined,
+      url: `/blog/${year}/${month}/${day}/${post.slug}`
     };
   });
 
@@ -43,35 +42,28 @@ export default async function BlogIndexPage() {
 
   // Render blog cards
   return (
-    <BlogIndexLayout 
+    <ClientBlog 
       postListSlot={
-        <div style={{ 
-          display: 'grid', 
-          /* This auto-fill logic automatically handles mobile/desktop breakpoints! */
-          gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', 
-          gap: '2rem', 
-          width: '100%',
-          alignItems: 'stretch' /* Forces all cards in a row to be the same height */
-        }}>
-          {posts.map((post) => (
-            <Link 
-              href={post.url} 
-              key={post.url} 
-              style={{ 
-                textDecoration: 'none', 
-                display: 'flex', 
-                flexDirection: 'column' 
-              }}
-            >
-              <BlogCard 
-                title={post.title}
-                summary={post.summary}
-                date={post.date}
-                coverImage={post.cover}
-              />
-            </Link>
-          ))}
-        </div>
+        <>
+          <div className={styles.autoGrid}>
+            {posts.map((post) => (
+              <Link 
+                href={post.url} 
+                key={post.url} 
+                className={styles.cardLink}
+              >
+                <BlogCard 
+                  title={post.title}
+                  summary={post.summary}
+                  date={post.date}
+                  coverImage={post.cover}
+                  coverAlignment={post.coverAlignment}
+                />
+              </Link>
+            ))}
+          </div>
+          <NewsletterSubscribe />
+        </>
       }
     />
   );

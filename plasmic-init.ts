@@ -4,6 +4,12 @@ import ResetStarGameButton from "@/components/Stars/ResetStarGameButton";
 import StarGlowSurface from "@/components/Stars/StarGlowSurface";
 import StarLink from "@/components/Stars/StarLink";
 import TwinklingStar from "@/components/Stars/TwinklingStar";
+import Breadcrumbs from "@/components/UI/Breadcrumbs";
+import Icon from "@/components/UI/Icon";
+import Callout from "@/components/ContentComponents/Callout";
+import NewsletterSubscribe from "@/components/ContentComponents/NewsletterSubscribe";
+import { KofiCallout } from "@/components/Kofi/KofiCallout";
+import { KofiOverlay } from "@/components/Kofi/KofiOverlay";
 
 export const PLASMIC = initPlasmicLoader({
   projects: [
@@ -14,15 +20,11 @@ export const PLASMIC = initPlasmicLoader({
   ],
   platformOptions: {
     nextjs: {
-      appDir: false,
+      appDir: true,
     }
   },
-  
-  // By default Plasmic will use the last published version of your project.
-  // For development, you can set preview to true, which will use the unpublished
-  // project, allowing you to see your designs without publishing.  Please
-  // only use this for development, as this is significantly slower.
-  preview: false,
+
+  preview: process.env.NODE_ENV === "development" || process.env.PLASMIC_PREVIEW === "true",
 });
 
 const STAR_GAME_SECTION = "Star Game";
@@ -117,8 +119,129 @@ PLASMIC.registerComponent(ResetStarGameButton, {
   isDefaultExport: true,
   props: {
     text: { type: "string", displayName: "Text", defaultValue: "Reset Star Collection" },
+    onClick: {
+      type: "eventHandler",
+      argTypes: [],
+    },
   },
   styleSections: true,
+});
+
+PLASMIC.registerComponent(Breadcrumbs, {
+  name: "Breadcrumbs",
+  displayName: "Breadcrumbs",
+  description: "A dynamic breadcrumb navigation bar showing the current path hierarchy.",
+  section: "UI",
+  importPath: "@/components/UI/Breadcrumbs",
+  isDefaultExport: true,
+  props: {
+    pageTitle: {
+      type: "string",
+      displayName: "Page Title",
+      defaultValue: "",
+      description: "Custom label for the current page. If left blank, falls back to the formatted path segment."
+    },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(Icon, {
+  name: "Icon",
+  displayName: "Icon",
+  description: "Renders a Tabler icon by name with customizable size, color, and stroke.",
+  section: "UI",
+  importPath: "@/components/UI/Icon",
+  isDefaultExport: true,
+  props: {
+    iconName: {
+      type: "string",
+      displayName: "Icon Name",
+      defaultValue: "Ta:Cpu",
+      description: "Name of the icon with library prefix (e.g. Ta:Cpu, Ta:Zap, Ta:BrandGithub)."
+    },
+    size: {
+      type: "number",
+      displayName: "Size",
+      defaultValue: 24,
+    },
+    color: {
+      type: "string",
+      displayName: "Color",
+      defaultValue: "currentColor",
+    },
+    stroke: {
+      type: "number",
+      displayName: "Stroke Width",
+      defaultValue: 2,
+    },
+    className: {
+      type: "string",
+      displayName: "Class Name",
+    },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(Callout, {
+  name: 'Callout',
+  displayName: 'Callout',
+  section: 'Content',
+  importPath: './components/ContentComponents/Callout',
+  isDefaultExport: true,
+  props: {
+    title: { type: 'string', displayName: 'Title', defaultValue: 'Callout Title' },
+    description: { type: 'string', displayName: 'Description', defaultValue: 'Callout description or body content.' },
+    actionSlot: { type: 'slot', displayName: 'Action Slot' },
+    children: { type: 'slot', displayName: 'Children' },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(NewsletterSubscribe, {
+  name: 'NewsletterSubscribe',
+  displayName: 'Newsletter Subscribe',
+  description: 'Blog email signup form powered by Kit with an optional RSS feed link.',
+  section: 'Content',
+  importPath: '@/components/ContentComponents/NewsletterSubscribe',
+  isDefaultExport: true,
+  props: {
+    title: { type: 'string', displayName: 'Title', defaultValue: 'Get new posts by email' },
+    description: {
+      type: 'string',
+      displayName: 'Description',
+      defaultValue: 'Occasional engineering writeups, builds, and release notes.',
+    },
+    buttonText: { type: 'string', displayName: 'Button Text', defaultValue: 'Subscribe' },
+    showFirstName: { type: 'boolean', displayName: 'Show First Name', defaultValue: true },
+    showRssLink: { type: 'boolean', displayName: 'Show RSS Link', defaultValue: true },
+    rssUrl: { type: 'string', displayName: 'RSS URL', defaultValue: '/rss.xml', advanced: true },
+    embedded: { type: 'boolean', displayName: 'Embedded (no outer card)', defaultValue: false, advanced: true },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(KofiCallout, {
+  name: 'KofiCallout',
+  displayName: 'Ko-fi Callout',
+  section: 'Commerce',
+  importPath: './components/Kofi/KofiCallout',
+  props: {
+    title: { type: 'string', displayName: 'Title', defaultValue: 'Enjoyed this article?' },
+    description: { type: 'string', displayName: 'Description', defaultValue: 'Support independent engineering projects, prototypes, and open-source writeups.' },
+    buttonText: { type: 'string', displayName: 'Button Text', defaultValue: 'Support My Projects' },
+    showNewsletter: { type: 'boolean', displayName: 'Show Newsletter', defaultValue: true },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(KofiOverlay, {
+  name: 'KofiOverlay',
+  displayName: 'Ko-fi Overlay',
+  section: 'Commerce',
+  importPath: './components/Kofi/KofiOverlay',
+  props: {
+    label: { type: 'string', displayName: 'Label', defaultValue: 'Support My Projects' },
+  },
 });
 
 // You can register any code components that you want to use here; see

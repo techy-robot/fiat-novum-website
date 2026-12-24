@@ -11,11 +11,13 @@
 // Plasmic Project: 77YCnrwhevb2XmBSeMeRKC
 // Component: YiR8ddyi_K2Z
 
+"use client";
+
 import * as React from "react";
 
 import Head from "next/head";
 import Link, { LinkProps } from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 import {
   Flex as Flex__,
@@ -57,7 +59,7 @@ import {
   DataCtxReader as DataCtxReader__,
   useDataEnv,
   useGlobalActions
-} from "@plasmicapp/react-web/lib/host";
+} from "@plasmicapp/host";
 
 import { BaseDialogTrigger } from "@plasmicpkgs/react-aria/skinny/registerDialogTrigger";
 import UiButton from "../../UI/UiButton"; // plasmic-import: bCv3rmLWmiVO/component
@@ -69,9 +71,6 @@ import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-impor
 import "@plasmicapp/react-web/lib/plasmic.css";
 
 import sty from "./PlasmicUiDrawer.module.css"; // plasmic-import: YiR8ddyi_K2Z/css
-
-import CircleIcon from "./icons/PlasmicIcon__Circle"; // plasmic-import: mnMIqnlbNw36/icon
-import ChevronDownIcon from "./icons/PlasmicIcon__ChevronDown"; // plasmic-import: Y2onwRPGGLt5/icon
 
 createPlasmicElementProxy;
 
@@ -338,7 +337,6 @@ function PlasmicUiDrawer__RenderFunc(props: {
                   defaultContents: (
                     <div className={classNames("all", sty.freeBox__lhFvw)}>
                       <UiButton
-                        color={"muted"}
                         label={"Close"}
                         onClick={async event => {
                           const $steps = {};
@@ -383,7 +381,6 @@ function PlasmicUiDrawer__RenderFunc(props: {
                               await $steps["updateAriaDialogTriggerIsOpen"];
                           }
                         }}
-                        type={"soft"}
                       />
                     </div>
                   ),

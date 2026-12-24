@@ -9,10 +9,10 @@
   border-radius: var(--token-D4rW6OTuoU8G);
 }
 .root[data-hovered][data-hovered]:global(.__wab_instance) {
-  background: var(--token-ZSxDl47G_hl-);
+  background: #f3f4f6;
 }
 .root[data-selected][data-selected]:global(.__wab_instance) {
-  background: var(--token-1d2P_8DqUq4R);
+  background: #dcfce7;
 }
 .root[data-disabled][data-disabled]:global(.__wab_instance) {
   cursor: not-allowed;
@@ -52,6 +52,6 @@
   width: 100%;
   height: auto;
   max-width: 100%;
-  color: var(--token-NvPAOZEg5ALI);
+  color: #6b7280;
   min-width: 0;
 }

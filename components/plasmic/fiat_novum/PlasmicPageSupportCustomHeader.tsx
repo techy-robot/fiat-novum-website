@@ -11,11 +11,13 @@
 // Plasmic Project: 77YCnrwhevb2XmBSeMeRKC
 // Component: lVLsklxwqNh2
 
+"use client";
+
 import * as React from "react";
 
 import Head from "next/head";
 import Link, { LinkProps } from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 import {
   Flex as Flex__,
@@ -57,7 +59,7 @@ import {
   DataCtxReader as DataCtxReader__,
   useDataEnv,
   useGlobalActions
-} from "@plasmicapp/react-web/lib/host";
+} from "@plasmicapp/host";
 
 import { NavigationBar } from "@plasmicpkgs/plasmic-nav";
 import StarLink from "@/components/Stars/StarLink"; // plasmic-import: s6FuT5oTRRFq/codeComponent

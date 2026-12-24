@@ -28,7 +28,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 99px;
-  border: 2px solid var(--token-akjl9VIOtmNZ);
+  border: 2px solid #9ca3af;
 }
 .ariaRadio[data-selected] .freeBox__zHHk {
   background: var(--token-W1ScpvjFaWi_);

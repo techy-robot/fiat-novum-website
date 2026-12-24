@@ -3,6 +3,8 @@
 // @ts-nocheck
 /* prettier-ignore-start */
 
+"use client";
+
 import * as React from "react";
 import { createUseScreenVariants } from "@plasmicapp/react-web";
 

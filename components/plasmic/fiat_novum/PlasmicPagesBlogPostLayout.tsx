@@ -11,11 +11,13 @@
 // Plasmic Project: 77YCnrwhevb2XmBSeMeRKC
 // Component: TS8wfnEFQi2m
 
+"use client";
+
 import * as React from "react";
 
 import Head from "next/head";
 import Link, { LinkProps } from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 import {
   Flex as Flex__,
@@ -57,9 +59,11 @@ import {
   DataCtxReader as DataCtxReader__,
   useDataEnv,
   useGlobalActions
-} from "@plasmicapp/react-web/lib/host";
+} from "@plasmicapp/host";
 
 import PageSupportCustomHeader from "../../PageSupport/PageSupportCustomHeader"; // plasmic-import: lVLsklxwqNh2/component
+import Breadcrumbs from "@/components/UI/Breadcrumbs"; // plasmic-import: QM8Fl9mappeA/codeComponent
+import { KofiCallout } from "../../Kofi/KofiCallout"; // plasmic-import: _VtkSmCuyAwz/codeComponent
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/styleTokensProvider
 
@@ -76,32 +80,36 @@ export const PlasmicPagesBlogPostLayout__VariantProps =
   new Array<VariantPropType>();
 
 export type PlasmicPagesBlogPostLayout__ArgsType = {
-  contentSlot?: React.ReactNode;
   title?: string;
   date?: any;
   coverImage?: React.ComponentProps<typeof PlasmicImg__>["src"];
+  metadataSlot?: React.ReactNode;
+  contentSlot?: React.ReactNode;
 };
 type ArgPropType = keyof PlasmicPagesBlogPostLayout__ArgsType;
 export const PlasmicPagesBlogPostLayout__ArgProps = new Array<ArgPropType>(
-  "contentSlot",
   "title",
   "date",
-  "coverImage"
+  "coverImage",
+  "metadataSlot",
+  "contentSlot"
 );
 
 export type PlasmicPagesBlogPostLayout__OverridesType = {
   root?: Flex__<"div">;
   pageSupportCustomHeader?: Flex__<typeof PageSupportCustomHeader>;
-  freeBox?: Flex__<"div">;
+  breadcrumbs?: Flex__<typeof Breadcrumbs>;
   img?: Flex__<typeof PlasmicImg__>;
   h1?: Flex__<"h1">;
+  koFiCallout?: Flex__<typeof KofiCallout>;
 };
 
 export interface DefaultPagesBlogPostLayoutProps {
-  contentSlot?: React.ReactNode;
   title?: string;
   date?: any;
   coverImage?: React.ComponentProps<typeof PlasmicImg__>["src"];
+  metadataSlot?: React.ReactNode;
+  contentSlot?: React.ReactNode;
   className?: string;
 }
 
@@ -169,11 +177,26 @@ function PlasmicPagesBlogPostLayout__RenderFunc(props: {
         className={classNames("__wab_instance", sty.pageSupportCustomHeader)}
       />
 
-      <div
-        data-plasmic-name={"freeBox"}
-        data-plasmic-override={overrides.freeBox}
-        className={classNames("all", sty.freeBox)}
-      >
+      <Breadcrumbs
+        data-plasmic-name={"breadcrumbs"}
+        data-plasmic-override={overrides.breadcrumbs}
+        className={classNames("__wab_instance", sty.breadcrumbs)}
+        pageTitle={(() => {
+          try {
+            return $props.title;
+          } catch (e) {
+            if (
+              e instanceof TypeError ||
+              e?.plasmicType === "PlasmicUndefinedDataError"
+            ) {
+              return undefined;
+            }
+            throw e;
+          }
+        })()}
+      />
+
+      <div className={classNames("all", sty.freeBox__luIhi)}>
         <PlasmicImg__
           data-plasmic-name={"img"}
           data-plasmic-override={overrides.img}
@@ -181,10 +204,10 @@ function PlasmicPagesBlogPostLayout__RenderFunc(props: {
           className={classNames(sty.img)}
           displayHeight={"auto"}
           displayMaxHeight={"none"}
-          displayMaxWidth={"100%"}
+          displayMaxWidth={"none"}
           displayMinHeight={"0"}
           displayMinWidth={"0"}
-          displayWidth={"50%"}
+          displayWidth={"100%"}
           loading={"lazy"}
           src={(() => {
             try {
@@ -199,6 +222,7 @@ function PlasmicPagesBlogPostLayout__RenderFunc(props: {
               throw e;
             }
           })()}
+          width={""}
         />
 
         <h1
@@ -215,21 +239,46 @@ function PlasmicPagesBlogPostLayout__RenderFunc(props: {
         >
           <React.Fragment>{$props.title}</React.Fragment>
         </h1>
+        <div className={classNames("all", sty.freeBox___0Zaw4)}>
+          {renderPlasmicSlot({
+            defaultContents: null,
+            value: args.metadataSlot
+          })}
+        </div>
         {renderPlasmicSlot({
           defaultContents: null,
           value: args.contentSlot
         })}
+        <KofiCallout
+          data-plasmic-name={"koFiCallout"}
+          data-plasmic-override={overrides.koFiCallout}
+          buttonText={"Support My Projects"}
+          className={classNames("__wab_instance", sty.koFiCallout)}
+          description={
+            "Support independent engineering projects, prototypes, and open-source writeups."
+          }
+          showNewsletter={true}
+          title={"Enjoyed this article?"}
+        />
       </div>
     </div>
   ) as React.ReactElement | null;
 }
 
 const PlasmicDescendants = {
-  root: ["root", "pageSupportCustomHeader", "freeBox", "img", "h1"],
+  root: [
+    "root",
+    "pageSupportCustomHeader",
+    "breadcrumbs",
+    "img",
+    "h1",
+    "koFiCallout"
+  ],
   pageSupportCustomHeader: ["pageSupportCustomHeader"],
-  freeBox: ["freeBox", "img", "h1"],
+  breadcrumbs: ["breadcrumbs"],
   img: ["img"],
-  h1: ["h1"]
+  h1: ["h1"],
+  koFiCallout: ["koFiCallout"]
 } as const;
 type NodeNameType = keyof typeof PlasmicDescendants;
 type DescendantsType<T extends NodeNameType> =
@@ -237,9 +286,10 @@ type DescendantsType<T extends NodeNameType> =
 type NodeDefaultElementType = {
   root: "div";
   pageSupportCustomHeader: typeof PageSupportCustomHeader;
-  freeBox: "div";
+  breadcrumbs: typeof Breadcrumbs;
   img: typeof PlasmicImg__;
   h1: "h1";
+  koFiCallout: typeof KofiCallout;
 };
 
 type ReservedPropsType = "variants" | "args" | "overrides";
@@ -305,9 +355,10 @@ export const PlasmicPagesBlogPostLayout = Object.assign(
   {
     // Helper components rendering sub-elements
     pageSupportCustomHeader: makeNodeComponent("pageSupportCustomHeader"),
-    freeBox: makeNodeComponent("freeBox"),
+    breadcrumbs: makeNodeComponent("breadcrumbs"),
     img: makeNodeComponent("img"),
     h1: makeNodeComponent("h1"),
+    koFiCallout: makeNodeComponent("koFiCallout"),
 
     // Metadata about props expected for PlasmicPagesBlogPostLayout
     internalVariantProps: PlasmicPagesBlogPostLayout__VariantProps,

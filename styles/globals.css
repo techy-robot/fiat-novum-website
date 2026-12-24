@@ -1,6 +1,17 @@
 :root {
-  --background: #000000;
-  --foreground: #00ffa5;
+  --background: var(--plasmic-token-basic-container-background-dark);
+  --foreground: var(--plasmic-token-brand-brand);
+
+  /* Fonts */
+  --font-body: Nunito, sans-serif;
+  --font-mono: tars-mono-smooth, tars-mono-rounded, monospace;
+  --font-heading: Space Mono, monospace;
+
+}
+
+::selection {
+  background-color: var(--plasmic-token-brand-brand-soft-foreground);
+  color: var(--plasmic-token-basic-container-background-dark);
 }
 
 html,
@@ -15,6 +26,20 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+main {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+footer {
+  width: 100%;
 }
 
 * {
@@ -23,19 +48,66 @@ body {
   margin: 0;
 }
 
-/* Tars Fonts */
+/* Tars Fonts for H1 header */
 @font-face {
   font-family: 'tars-mono-rounded';
-  src: url('/fonts/TarsMonoRounded.ttf') format('truetype');
+  src: url('/fonts/TarsMonoRounded.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'tars-mono-smooth';
-  src: url('/fonts/TarsMonoSmooth.ttf') format('truetype');
+  src: url('/fonts/TarsMonoSmooth.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
+}
+
+/* Body font */
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/Nunito-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* sub headers font */
+@font-face {
+  font-family: 'Space Mono';
+  src: url('/fonts/SpaceMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Bold sub headers font */
+@font-face {
+  font-family: 'Space Mono';
+  src: url('/fonts/SpaceMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Stylistic choice font, and block quotes */
+@font-face {
+  font-family: 'Handlee';
+  src: url('/fonts/Handlee-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* For code blocks */
+@font-face {
+  font-family: 'Inconsolata';
+  src: url('/fonts/Inconsolata-VariableFont_wdth,wght.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
 }
 
 .plasmic-card-fix {
@@ -47,3 +119,40 @@ body {
 .plasmic-grid-container {
   grid-auto-rows: max-content !important;
 }
+
+/* Helper rules to override object-position for Keystatic cover alignment */
+.plasmic-cover-align-img,
+.plasmic-cover-align-img img,
+.plasmic-cover-align-img picture > img {
+  object-position: var(--cover-alignment, 50% top) !important;
+}
+
+/* Override browser autofill styling (Chrome/Vivaldi/Edge/Safari/Firefox).
+ * Browsers forcibly apply their own background and text colors via
+ * :-webkit-autofill / :autofill (and Chromium's :-internal-autofill-selected
+ * when the input is focused), which Plasmic Studio doesn't expose as a
+ * variant state. Separate rule blocks ensure an unsupported pseudo-class
+ * doesn't invalidate the other. Transitioning both background-color and color
+ * prevents Chromium/Vivaldi from snapping autofilled text to black on focus. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:focus-visible,
+input:-webkit-autofill:active {
+  color: var(--plasmic-token-basic-text-primary) !important;
+  -webkit-text-fill-color: var(--plasmic-token-basic-text-primary) !important;
+  caret-color: var(--plasmic-token-basic-text-primary) !important;
+  transition: background-color 9999s ease-in-out 0s, color 9999s ease-in-out 0s;
+}
+
+input:autofill,
+input:autofill:hover,
+input:autofill:focus,
+input:autofill:focus-visible,
+input:autofill:active {
+  color: var(--plasmic-token-basic-text-primary) !important;
+  -webkit-text-fill-color: var(--plasmic-token-basic-text-primary) !important;
+  caret-color: var(--plasmic-token-basic-text-primary) !important;
+  transition: background-color 9999s ease-in-out 0s, color 9999s ease-in-out 0s;
+}
+

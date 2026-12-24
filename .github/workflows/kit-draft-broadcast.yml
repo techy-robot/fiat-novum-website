@@ -1,0 +1,279 @@
+name: Send Kit Broadcast for New Blog Posts
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'content/blog/*.mdx'
+  workflow_dispatch:
+    inputs:
+      post_path:
+        description: 'Relative path to a blog post MDX file (e.g. content/blog/my-post.mdx)'
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      post_path:
+        description: 'Relative path to a blog post MDX file (e.g. content/blog/my-post.mdx)'
+        required: true
+        type: string
+      commit_sha:
+        description: 'Commit SHA containing the blog post (defaults to github.sha)'
+        required: false
+        type: string
+      skip_wait:
+        description: 'Skip polling for Vercel build if caller already waited'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  send-kit-broadcast:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Find newly added blog posts
+        id: find_posts
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ inputs.commit_sha || github.sha }}
+          MANUAL_POST_PATH: ${{ inputs.post_path }}
+        run: |
+          if [ -n "$MANUAL_POST_PATH" ]; then
+            FILES="$MANUAL_POST_PATH"
+          else
+            if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+              FILES=$(git diff-tree --no-commit-id --name-only --diff-filter=A -r "$AFTER_SHA" -- 'content/blog/*.mdx')
+            else
+              FILES=$(git diff --name-only --diff-filter=A "$BEFORE_SHA" "$AFTER_SHA" -- 'content/blog/*.mdx')
+            fi
+          fi
+
+          if [ -z "$FILES" ]; then
+            echo "No newly added blog posts found."
+            echo "has_posts=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Found blog post(s):"
+            echo "$FILES"
+            echo "has_posts=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "files<<EOF"
+              echo "$FILES"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Wait for Vercel Build
+        if: steps.find_posts.outputs.has_posts == 'true' && inputs.skip_wait != true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = '${{ inputs.commit_sha || github.sha }}';
+
+            console.log(`Polling for Vercel production deployment of blog commit: ${sha}...`);
+            let targetUrl = null;
+            const maxAttempts = 30; // 5 minutes polling
+
+            for (let i = 0; i < maxAttempts; i++) {
+              try {
+                const deployments = await github.rest.repos.listDeployments({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  sha: sha,
+                });
+
+                if (deployments.data.length > 0) {
+                  const prodDeployment = deployments.data.find(
+                    (d) => d.environment.toLowerCase().includes('production')
+                  ) || deployments.data[0];
+
+                  const statuses = await github.rest.repos.listDeploymentStatuses({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    deployment_id: prodDeployment.id,
+                  });
+
+                  const failedStatus = statuses.data.find(
+                    (s) => s.state === 'failure' || s.state === 'error'
+                  );
+                  if (failedStatus) {
+                    core.setFailed(`Vercel deployment failed (${failedStatus.state}) for ${sha}. Skipping Kit broadcast.`);
+                    return;
+                  }
+
+                  const successStatus = statuses.data.find((s) => s.state === 'success');
+                  if (successStatus && (successStatus.target_url || successStatus.environment_url)) {
+                    // Prioritize target_url (immutable build snapshot tied to SHA) over environment_url
+                    targetUrl = successStatus.target_url || successStatus.environment_url;
+                    console.log(`Found immutable Vercel deployment URL: ${targetUrl}`);
+                    break;
+                  }
+                }
+              } catch (err) {
+                console.warn(`Error querying deployments: ${err.message}`);
+              }
+              await new Promise((r) => setTimeout(r, 10000));
+            }
+
+            if (!targetUrl) {
+              core.setFailed(`Timed out waiting for Vercel production deployment of ${sha}. Skipping Kit broadcast.`);
+              return;
+            }
+
+      - name: Send Kit broadcast(s)
+        if: steps.find_posts.outputs.has_posts == 'true'
+        uses: actions/github-script@v7
+        env:
+          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+          SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://www.fiatnovum.com' }}
+          POST_FILES: ${{ steps.find_posts.outputs.files }}
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            const apiKey = process.env.KIT_API_KEY;
+            if (!apiKey) {
+              core.setFailed('Missing KIT_API_KEY repository secret. Add it in Settings → Secrets and variables → Actions.');
+              return;
+            }
+
+            const siteUrl = (process.env.SITE_URL || 'https://www.fiatnovum.com').replace(/\/+$/, '');
+            const files = (process.env.POST_FILES || '')
+              .split('\n')
+              .map(f => f.trim())
+              .filter(Boolean);
+
+            function escapeHtml(value) {
+              return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+            }
+
+            function parseFrontmatter(content) {
+              const normalized = content.replace(/\r\n/g, '\n');
+              const match = normalized.match(/^---\n([\s\S]*?)\n---/);
+              if (!match) return {};
+
+              const lines = match[1].split('\n');
+              const data = {};
+              let i = 0;
+
+              while (i < lines.length) {
+                const line = lines[i];
+                const kv = line.match(/^([A-Za-z0-9_]+):\s*(.*)$/);
+                if (!kv) {
+                  i++;
+                  continue;
+                }
+
+                const key = kv[1];
+                let rawVal = kv[2].trim();
+
+                if (rawVal === '>-' || rawVal === '>' || rawVal === '|-' || rawVal === '|') {
+                  const blockLines = [];
+                  i++;
+                  while (i < lines.length && (/^\s+/.test(lines[i]) || lines[i].trim() === '')) {
+                    blockLines.push(lines[i].trim());
+                    i++;
+                  }
+                  const joiner = rawVal.startsWith('>') ? ' ' : '\n';
+                  data[key] = blockLines.join(joiner).replace(/\s+/g, ' ').trim();
+                  continue;
+                }
+
+                if (
+                  (rawVal.startsWith('"') && rawVal.endsWith('"')) ||
+                  (rawVal.startsWith("'") && rawVal.endsWith("'"))
+                ) {
+                  rawVal = rawVal.slice(1, -1);
+                }
+
+                data[key] = rawVal;
+                i++;
+              }
+
+              return data;
+            }
+
+            for (const filePath of files) {
+              if (!fs.existsSync(filePath)) {
+                core.warning(`Skipping missing file: ${filePath}`);
+                continue;
+              }
+
+              const raw = fs.readFileSync(filePath, 'utf8');
+              const frontmatter = parseFrontmatter(raw);
+              const slug = path.basename(filePath, '.mdx');
+              const title = frontmatter.title || slug;
+              const summary = frontmatter.summary || `Read ${title} on Fiat Novum.`;
+              const publishDate = frontmatter.publishDate;
+
+              if (!publishDate || !/^\d{4}-\d{2}-\d{2}$/.test(publishDate)) {
+                core.warning(`Skipping ${filePath}: missing or invalid publishDate ("${publishDate || ''}").`);
+                continue;
+              }
+
+              const [year, month, day] = publishDate.split('-');
+              const postUrl = `${siteUrl}/blog/${year}/${month}/${day}/${slug}`;
+
+              let coverHtml = '';
+              if (frontmatter.cover) {
+                const isAbsolute = /^https?:\/\//i.test(frontmatter.cover);
+                const coverUrl = isAbsolute
+                  ? frontmatter.cover
+                  : `${siteUrl}${frontmatter.cover.startsWith('/') ? '' : '/'}${frontmatter.cover}`;
+                coverHtml = `<p style="margin:0 0 20px 0;"><img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(title)}" style="max-width:100%;height:auto;border-radius:10px;display:block;" /></p>`;
+              }
+
+              const emailHtml = [
+                `<p style="margin:0 0 10px 0;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#45ABB7;">New Content Alert</p>`,
+                coverHtml,
+                `<h2 style="margin:0 0 12px 0;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:22px;line-height:1.3;color:#00FFA5;">${escapeHtml(title)}</h2>`,
+                `<p style="margin:0 0 24px 0;font-size:16px;line-height:1.65;color:#D5D5D5;">${escapeHtml(summary)}</p>`,
+                `<p style="margin:0;"><a class="cta-btn" href="${escapeHtml(postUrl)}" style="display:inline-block;background-color:#00FFA5;color:#090D10;text-decoration:none;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:14px;font-weight:700;padding:12px 22px;border-radius:12px;">Read the full post &rarr;</a></p>`,
+              ].filter(Boolean).join('\n');
+
+              const sendAt = new Date(Date.now() + 60_000).toISOString();
+
+              const res = await fetch('https://api.kit.com/v4/broadcasts', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-Kit-Api-Key': apiKey,
+                },
+                body: JSON.stringify({
+                  subject: title,
+                  preview_text: summary,
+                  description: `Automated broadcast for blog post: ${slug}`,
+                  email_template_id: 5805182,
+                  content: emailHtml,
+                  public: false,
+                  send_at: sendAt,
+                }),
+              });
+
+              if (!res.ok) {
+                const errorText = await res.text();
+                core.setFailed(`Kit API error (${res.status}) for ${filePath}: ${errorText}`);
+                return;
+              }
+
+              const result = await res.json();
+              const broadcastId = result?.broadcast?.id;
+              core.info(`Scheduled Kit broadcast #${broadcastId || 'unknown'} to send at ${sendAt} for "${title}" (${postUrl}).`);
+            }
+

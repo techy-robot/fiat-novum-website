@@ -13,26 +13,26 @@
   -webkit-transition-property: all;
   -webkit-transition-timing-function: ease-in-out;
   -webkit-transition-duration: 0.3s;
-  border-radius: 15px;
+  border-radius: var(--token-CuCxm_7nmeX6);
   padding: 0px;
-  border: 5px solid var(--token-W1ScpvjFaWi_);
+  border: var(--token-KCyQ8PYHLGr-) solid var(--token-W1ScpvjFaWi_);
 }
 .root:hover:hover {
-  color: var(--token-FNlGonEzr_jx);
   border-color: var(--token-FNlGonEzr_jx);
 }
 .img {
   object-fit: cover;
   width: 100%;
-  object-position: 50% top;
+  object-position: 50% 50%;
   flex-shrink: 1;
-  aspect-ratio: 4/2;
+  aspect-ratio: 2/1;
   justify-self: auto;
-  border-radius: 10px 10px 0px 0px;
+  border-top-left-radius: var(--token-Vnp28_glErJt);
+  border-top-right-radius: var(--token-Vnp28_glErJt);
 }
 .img > picture > img {
   object-fit: cover;
-  object-position: 50% top;
+  object-position: 50% 50%;
 }
 .h1 {
   position: relative;
@@ -42,7 +42,16 @@
   font-size: 2rem;
   text-align: center;
   text-transform: uppercase;
+  transition-property: all;
+  transition-duration: 0.3s;
+  transition-timing-function: ease-in-out;
   min-width: 0;
+  -webkit-transition-property: all;
+  -webkit-transition-timing-function: ease-in-out;
+  -webkit-transition-duration: 0.3s;
+}
+.root:hover .h1 {
+  color: var(--token-FNlGonEzr_jx);
 }
 .text {
   position: relative;

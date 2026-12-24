@@ -23,17 +23,17 @@
   cursor: not-allowed;
 }
 .ariaTextAreatype_soft:global(.__wab_instance) {
-  background: var(--token-ZSxDl47G_hl-);
+  background: #f3f4f6;
   box-shadow: none;
 }
 .ariaTextAreatype_soft[data-hovered][data-hovered]:global(.__wab_instance) {
-  background: var(--token-yd1KzfLyM8l0);
+  background: #e5e7eb;
 }
 .ariaTextAreatype_plain:global(.__wab_instance) {
   box-shadow: none;
 }
 .ariaTextAreatype_plain[data-hovered][data-hovered]:global(.__wab_instance) {
-  background: var(--token-ZSxDl47G_hl-);
+  background: #f3f4f6;
 }
 .ariaTextAreaflat_top:global(.__wab_instance) {
   border-top-left-radius: 0rem;

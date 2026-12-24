@@ -1,0 +1,27 @@
+.autoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--plasmic-token-size-32);
+  width: 100%;
+  align-items: stretch;
+}
+
+.cardLink {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.skillsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--plasmic-token-size-16);
+  justify-content: center;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--plasmic-token-size-24) var(--plasmic-token-size-16);
+}
+
+.skillIconGlow {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--plasmic-token-brand-brand) 40%, transparent));
+}

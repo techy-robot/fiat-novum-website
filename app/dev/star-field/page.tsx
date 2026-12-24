@@ -30,7 +30,7 @@ export default function StarFieldPage() {
           className={styles.demo}
           completionMessage={
             <div style={{ textAlign: "center" }}>
-              <strong style={{ fontSize: "1.1rem", display: "block", marginBottom: "0.25rem", color: "#00ff9d" }}>
+              <strong style={{ fontSize: "1.1rem", display: "block", marginBottom: "0.25rem", color: "var(--plasmic-token-brand-brand)" }}>
                 ✨ Seed Collection Complete! ✨
               </strong>
               <span style={{ opacity: 0.9 }}>The space is fully active. You can now collect any star on the screen.</span>

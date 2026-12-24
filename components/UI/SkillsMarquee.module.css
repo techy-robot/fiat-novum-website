@@ -1,0 +1,22 @@
+.marqueeContainer {
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  grid-column: 1 / -1 !important;
+  padding: var(--plasmic-token-size-16) 0;
+  align-items: center;
+}
+
+.marqueeTrack {
+  display: flex;
+  flex-direction: row;
+  width: max-content;
+  flex-wrap: nowrap;
+  will-change: transform;
+  align-items: center;
+}
+
+.marqueeItem {
+  padding: 0 var(--plasmic-token-size-8);
+  display: inline-flex;
+}

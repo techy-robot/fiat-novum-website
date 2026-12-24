@@ -1,0 +1,15 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: 100%;
+  height: auto;
+  justify-content: flex-start;
+  align-items: center;
+  background: var(--token-OTSA-Q13NP_q);
+  row-gap: 16px;
+  min-width: 0;
+  border-radius: var(--token-CuCxm_7nmeX6);
+  padding: 16px;
+  border: var(--token-KCyQ8PYHLGr-) solid var(--token-W1ScpvjFaWi_);
+}
