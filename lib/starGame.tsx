@@ -1,5 +1,15 @@
 "use client";
 
+import {
+  CONSTELLATION_UNLOCK_TOKEN,
+  hashId,
+  hashString,
+  readPersistedState,
+  writePersistedState,
+} from "@/lib/things/storage";
+
+export { hashString };
+
 /**
  * Cursor position tracked relative to the star field.
  * `inside` becomes false when the pointer leaves the wrapper element.
@@ -33,41 +43,6 @@ export const DEFAULTS = {
 /** Measure the Euclidean distance between two points. */
 export function distanceBetween(a: { x: number; y: number }, b: { x: number; y: number }) {
   return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
-/**
- * Turn a string into a deterministic unsigned 32-bit hash.
- * Stars and layouts use the result to derive stable motion and placement variation from IDs.
- *
- * Algorithm Breakdown:
- * 1. Polynomial Rolling Hash (DJB2 / Java `String.hashCode` 31x multiplier):
- *    - Iterates character-by-character: `hash = (hash * 31 + charCode) >>> 0`.
- *    - Produces a fast, deterministic base integer from arbitrary string keys (coordinates,
- *      collection IDs, etc.).
- *
- * 2. Avalanche Mixing Step (MurmurHash3 / SplitMix32 `fmix32` bit mixer):
- *    - Problem: Sequential IDs like "star-0", "star-1", or nearby grid coordinates
- *      differ by only 1-2 bits in their ASCII values. Plain polynomial hashes on such inputs
- *      produce clustered or monotonically incrementing values, which causes visible grouping
- *      or synchronous animations when taking small modulo operations (e.g., `hash % 97`).
- *    - Solution: Two rounds of XOR-shift folding (`^ (hash >>> 16)`, `^ (hash >>> 13)`) combined
- *      with 32-bit integer multiplications (`Math.imul`) using large odd prime constants
- *      (0x85ebca6b, 0xc2b2ae35). This diffuses single-bit input differences across the entire
- *      32-bit integer space (avalanche effect).
- *    - The final unsigned zero-fill right shift (`>>> 0`) guarantees a positive 32-bit uint [0, 2^32 - 1].
- */
-export function hashString(value: string) {
-  let hash = 0;
-
-  // Step 1: Accumulate characters into a 32-bit integer with 31x prime multiplier
-  for (let i = 0; i < value.length; i += 1) {
-    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
-  }
-
-  // Step 2: MurmurHash3 fmix32 finalizer to avalanche bits and eliminate clustering for sequential IDs
-  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
-  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
-  return (hash ^ (hash >>> 16)) >>> 0;
 }
 
 /** Convert viewport coordinates into the star's local parent coordinates. */
@@ -121,56 +96,6 @@ export function createCollector() {
 type GameState = { active: boolean; total: number; collected: number; resetRevision: number };
 type GameListener = (s: GameState) => void;
 
-type PersistedStarGameState = {
-  version: 1;
-  active: boolean;
-  collectedStarIds: string[];
-};
-
-const STAR_GAME_STORAGE_KEY = "fiat-novum.star-game-state";
-
-function canUseLocalStorage() {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
-}
-
-function uniqueStrings(values: unknown) {
-  if (!Array.isArray(values)) return [];
-
-  return Array.from(new Set(values.filter((value): value is string => typeof value === "string")));
-}
-
-function readPersistedStarGameState(): PersistedStarGameState | null {
-  if (!canUseLocalStorage()) return null;
-
-  try {
-    const rawValue = window.localStorage.getItem(STAR_GAME_STORAGE_KEY);
-    if (!rawValue) return null;
-
-    const parsed = JSON.parse(rawValue) as Partial<PersistedStarGameState> & { collectedStarIds?: unknown };
-    if (parsed.version !== 1 || typeof parsed.active !== "boolean") {
-      return null;
-    }
-
-    return {
-      version: 1,
-      active: parsed.active,
-      collectedStarIds: uniqueStrings(parsed.collectedStarIds),
-    };
-  } catch {
-    return null;
-  }
-}
-
-function writePersistedStarGameState(state: PersistedStarGameState) {
-  if (!canUseLocalStorage()) return;
-
-  try {
-    window.localStorage.setItem(STAR_GAME_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage failures so the game keeps working in restricted contexts.
-  }
-}
-
 /**
  * Observable singleton store for the star-game lifecycle and counters.
  * The shared hooks keep React in sync with this store so the rest of the UI can stay declarative.
@@ -179,8 +104,8 @@ class StarGame {
   private state: GameState = { active: false, total: 0, collected: 0, resetRevision: 0 };
   private listeners = new Set<GameListener>();
   private collector = createCollector();
-  private cursorGlowReports = new Map<string, number>();
-  private collectedStarIds = new Set<string>();
+  private unlockedTokens = new Set<string>();
+  private collectedHashes = new Set<string>();
   private hydrated = false;
 
   hydrate() {
@@ -188,32 +113,24 @@ class StarGame {
 
     this.hydrated = true;
 
-    const persisted = readPersistedStarGameState();
+    const persisted = readPersistedState();
     if (!persisted) return;
 
-    let changed = false;
-    let nextActive = this.state.active;
+    this.unlockedTokens = new Set(persisted.u);
+    this.collectedHashes = new Set(persisted.c);
 
-    if (this.state.active !== persisted.active) {
-      nextActive = persisted.active;
-      changed = true;
-    }
-
-    if (persisted.collectedStarIds.length > 0) {
-      this.collectedStarIds = new Set(persisted.collectedStarIds);
-    }
-
-    if (changed) {
+    const nextActive = this.unlockedTokens.has(CONSTELLATION_UNLOCK_TOKEN);
+    if (this.state.active !== nextActive) {
       this.state = { ...this.state, active: nextActive };
       this.emit();
     }
   }
 
   private persist() {
-    writePersistedStarGameState({
-      version: 1,
-      active: this.state.active,
-      collectedStarIds: Array.from(this.collectedStarIds),
+    writePersistedState({
+      v: 1,
+      u: Array.from(this.unlockedTokens),
+      c: Array.from(this.collectedHashes),
     });
   }
 
@@ -237,7 +154,7 @@ class StarGame {
   registerSeedStar(id: string) {
     this.collector.register(id);
 
-    if (this.collectedStarIds.has(id)) {
+    if (this.isCollected(id)) {
       this.collector.markCollected(id);
     }
 
@@ -262,20 +179,22 @@ class StarGame {
 
   /** Remember that a star has been collected on this device. */
   markCollected(id: string) {
-    if (this.collectedStarIds.has(id)) return;
+    const token = hashId(id);
+    if (this.collectedHashes.has(token)) return;
 
-    this.collectedStarIds.add(id);
+    this.collectedHashes.add(token);
     this.persist();
   }
 
   /** Read whether a star has already been collected on this device. */
   isCollected(id: string) {
-    return this.collectedStarIds.has(id);
+    return this.collectedHashes.has(hashId(id));
   }
 
   /** Activate the field once the seed collection phase is complete. */
   start() {
     if (!this.state.active) {
+      this.unlockedTokens.add(CONSTELLATION_UNLOCK_TOKEN);
       this.state = { ...this.state, active: true };
       this.persist();
       this.emit();
@@ -285,6 +204,7 @@ class StarGame {
   /** Return the store to its inactive state without touching progress counters. */
   stop() {
     if (this.state.active) {
+      this.unlockedTokens.delete(CONSTELLATION_UNLOCK_TOKEN);
       this.state = { ...this.state, active: false };
       this.persist();
       this.emit();
@@ -295,8 +215,8 @@ class StarGame {
   reset() {
     this.state = { active: false, total: 0, collected: 0, resetRevision: this.state.resetRevision + 1 };
     this.collector = createCollector();
-    this.cursorGlowReports.clear();
-    this.collectedStarIds.clear();
+    this.unlockedTokens.clear();
+    this.collectedHashes.clear();
     this.hydrated = true;
     this.persist();
     this.emit();
