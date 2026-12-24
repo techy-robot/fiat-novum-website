@@ -82,10 +82,18 @@ function getServerSnapshot() {
   return SERVER_SNAPSHOT;
 }
 
+function noopSubscribe() {
+  return () => {};
+}
+
 /**
  * Track the pointer across the viewport using useSyncExternalStore.
- * Provides concurrent-safe viewport cursor state.
+ * Pass `enabled = false` to avoid attaching listeners or re-rendering while dormant.
  */
-export function useGlobalCursor() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+export function useGlobalCursor(enabled = true) {
+  return useSyncExternalStore(
+    enabled ? subscribe : noopSubscribe,
+    enabled ? getSnapshot : getServerSnapshot,
+    getServerSnapshot
+  );
 }

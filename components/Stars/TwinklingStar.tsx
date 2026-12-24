@@ -326,11 +326,16 @@ function ProximityTwinklingStar({
   activationRadius = DEFAULTS.activationRadius,
   ...rest
 }: TwinklingStarProps) {
-  const viewportCursor = useGlobalCursor();
   const global = useGameState();
   const { controls, starRef, position, basePositionRef } = useTwinklingStarMotion();
   const starId = useStableStarId(collectionId, x, y);
   const { isCollected, isGone, isReady, setIsCollected } = useTwinklingStarCollection(starId);
+  const canChase =
+    isReady &&
+    !isGone &&
+    !isCollected &&
+    (interactionMode === "seed" || (interactionMode === "gameState" && global.active));
+  const viewportCursor = useGlobalCursor(canChase);
   const motionVariation = hashString(starId);
   const driftScale = 0.82 + ((motionVariation % 24) / 100);
   const radiusOffset = (motionVariation % 7) - 3;
