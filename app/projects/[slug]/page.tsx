@@ -11,6 +11,7 @@ import { mdxComponents } from '@/components/ContentComponents/mdxComponents';
 import { KofiOverlay } from '@/components/Kofi/KofiOverlay';
 import CardsMetadataDisplay from '@/components/CardsMetadataDisplay';
 import { resolveMetadata } from '@/lib/contentUtils';
+import { buildOgImageUrl } from '@/lib/og';
 
 const reader = createReader(process.cwd(), keystaticConfig);
 
@@ -36,8 +37,14 @@ export async function generateMetadata({ params }: RouteParams): Promise<Metadat
 
   if (!project) return { title: "Project Not Found" };
 
-  // Construct the absolute path to the generated open graph image
-  const ogImageUrl = `/api/og/projects/${slug}`;
+  // Build unified Open Graph image URL
+  const ogImageUrl = buildOgImageUrl({
+    title: project.title,
+    summary: project.summary,
+    image: project.cover,
+    align: project.coverAlignment,
+    path: `/projects/${slug}`,
+  });
 
   const { keywords } = await resolveMetadata(project.tags, project.skills);
 
@@ -91,7 +98,11 @@ export default async function ProjectPostPage({ params }: RouteParams) {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     headline: project.title,
-    image: project.cover || `${siteUrl}/default-project-og.jpg`,
+    image: project.cover || `${siteUrl}${buildOgImageUrl({
+      title: project.title,
+      summary: project.summary,
+      path: `/projects/${slug}`,
+    })}`,
     author: {
       '@type': 'Person',
       name: 'Asher Edwards',
