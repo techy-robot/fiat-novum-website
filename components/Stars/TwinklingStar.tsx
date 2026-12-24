@@ -411,7 +411,7 @@ function ProximityTwinklingStar({
   const positionRef = React.useRef<Position>(position);
   const isCommittedRef = React.useRef(false);
   const committedTargetRef = React.useRef<Position | null>(null);
-  const lastHandledDownSeqRef = React.useRef(0);
+  const lastHandledDownSeqRef = React.useRef(viewportCursor.downSequence ?? 0);
 
   React.useEffect(() => {
     isCommittedRef.current = false;
@@ -441,20 +441,19 @@ function ProximityTwinklingStar({
     const cursor = getLocalCursorPosition(viewportCursor, starRef.current);
     const movementRadius = activationRadius + radiusOffset;
     const collectionRadius = movementRadius * 0.34;
+    const basePosition = basePositionRef.current ?? positionRef.current;
     const currentPosition = positionRef.current;
     const cursorPosition = { x: cursor.x, y: cursor.y };
+    const distanceToBase = distanceBetween(basePosition, cursorPosition);
     const distanceToCursor = distanceBetween(currentPosition, cursorPosition);
     const isTouch = viewportCursor.pointerType === "touch";
+    const currentDownSeq = viewportCursor.downSequence ?? 0;
+    const isNewPress = currentDownSeq !== lastHandledDownSeqRef.current && currentDownSeq > 0;
 
-    // On touch devices, a single tap within the star's defined radius pulls it in and collects it.
-    if (isTouch) {
-      const currentDownSeq = viewportCursor.downSequence ?? 0;
-      if (currentDownSeq === lastHandledDownSeqRef.current || currentDownSeq === 0) return;
-
-      lastHandledDownSeqRef.current = currentDownSeq;
-      if (!viewportCursor.inside || distanceToCursor > movementRadius) return;
-
+    const collectAt = (targetPoint?: Position) => {
       setIsCollected(true);
+      isCommittedRef.current = false;
+      committedTargetRef.current = null;
       if (starId) {
         if (interactionMode === "seed") {
           things.markCollected(starId, CONSTELLATION_SEED_GROUP);
@@ -463,16 +462,30 @@ function ProximityTwinklingStar({
         }
       }
 
-      const basePosition = basePositionRef.current ?? { x: 0, y: 0 };
-      controls.start(
-        { x: cursorPosition.x - basePosition.x, y: cursorPosition.y - basePosition.y, scale: 0, opacity: 0 },
-        { duration: 0.22, ease: "easeOut" }
-      );
-      return;
+      if (targetPoint) {
+        controls.start(
+          { x: targetPoint.x - basePosition.x, y: targetPoint.y - basePosition.y, scale: 0, opacity: 0 },
+          { duration: 0.22, ease: "easeOut" }
+        );
+      } else {
+        controls.start({ scale: 0, opacity: 0 }, { duration: 0.22 });
+      }
+    };
+
+    // Any direct click or tap (touch, mouse, or pen) within the star's radius collects it immediately.
+    if (isNewPress) {
+      lastHandledDownSeqRef.current = currentDownSeq;
+      if (viewportCursor.inside && (distanceToBase <= movementRadius || distanceToCursor <= movementRadius)) {
+        collectAt(cursorPosition);
+        return;
+      }
     }
 
+    // Ignore synthesized/drag touch moves without a new tap inside the radius.
+    if (isTouch) return;
+
     if (!isCommittedRef.current) {
-      if (!viewportCursor.inside || distanceToCursor > movementRadius) return;
+      if (!viewportCursor.inside || distanceToBase > movementRadius) return;
 
       isCommittedRef.current = true;
     }
@@ -482,21 +495,11 @@ function ProximityTwinklingStar({
     const distanceToTarget = distanceBetween(currentPosition, target);
 
     if (distanceToTarget <= collectionRadius) {
-      setIsCollected(true);
-      if (starId) {
-        if (interactionMode === "seed") {
-          things.markCollected(starId, CONSTELLATION_SEED_GROUP);
-        } else {
-          things.markCollected(starId);
-        }
-      }
-
-      controls.start({ scale: 0, opacity: 0 }, { duration: 0.22 });
+      collectAt();
       return;
     }
 
     positionRef.current = target;
-    const basePosition = basePositionRef.current ?? { x: 0, y: 0 };
 
     const intensity = 1 - Math.min(distanceToTarget / movementRadius, 1);
     const easedIntensity = intensity * intensity;
