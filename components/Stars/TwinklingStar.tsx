@@ -208,7 +208,7 @@ function TwinklingStarGlyph({
   size = DEFAULTS.size,
   twinkleDuration = DEFAULTS.twinkleDuration,
   twinkleDelay = DEFAULTS.twinkleDelay,
-  shimmerDuration = 5.4,
+  shimmerDuration = 3,
   shimmerDelay = 0,
   color = "currentColor",
   isCollected,
@@ -299,8 +299,8 @@ function TwinklingStarShell({
   const phaseFraction = (motionSeed % 97) / 97;
   const resolvedDelay = Number(((twinkleDelay ?? 0) - phaseFraction * resolvedDuration).toFixed(2));
 
-  // Independent deterministic shimmer cadence (4.6s–6.8s) so collectable stars shimmer out of phase.
-  const shimmerDuration = Number((4.6 + ((motionSeed >>> 7) % 23) / 10).toFixed(2));
+  // Independent deterministic shimmer cadence (2s–3s) so collectable stars shimmer out of phase.
+  const shimmerDuration = Number((2 + ((motionSeed >>> 7) % 15) / 10).toFixed(2));
   const shimmerPhase = ((motionSeed >>> 11) % 89) / 89;
   const shimmerDelay = Number((-shimmerPhase * shimmerDuration).toFixed(2));
 
