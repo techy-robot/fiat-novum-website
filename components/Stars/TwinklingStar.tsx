@@ -70,6 +70,8 @@ type TwinklingStarShellProps = TwinklingStarProps & {
   isCollected?: boolean;
   isGone?: boolean;
   isReady?: boolean;
+  isCollectable?: boolean;
+  isDormant?: boolean;
 };
 
 function joinClasses(...classes: Array<string | false | null | undefined>) {
@@ -201,15 +203,38 @@ function TwinklingStarGlyph({
   size = DEFAULTS.size,
   twinkleDuration = DEFAULTS.twinkleDuration,
   twinkleDelay = DEFAULTS.twinkleDelay,
+  shimmerDuration = 5.4,
+  shimmerDelay = 0,
   color = "currentColor",
   isCollected,
-}: Pick<TwinklingStarShellProps, "size" | "twinkleDuration" | "twinkleDelay" | "color" | "isCollected">) {
+  isCollectable = false,
+  isDormant = false,
+}: Pick<TwinklingStarShellProps, "size" | "twinkleDuration" | "twinkleDelay" | "color" | "isCollected" | "isCollectable" | "isDormant"> & {
+  shimmerDuration?: number;
+  shimmerDelay?: number;
+}) {
+  const icon = <IconStarFilled className={styles.twinklingStarIcon} size={size} color={color} aria-hidden="true" />;
+  const shouldShimmer = isCollectable && !isCollected && !isDormant;
+
   return (
     <span
-      className={joinClasses(styles.twinklingStarPulse, isCollected && styles.twinklingStarPulseCollected)}
-      style={{ animationDuration: `${twinkleDuration}s`, animationDelay: `${twinkleDelay}s` }}
+      className={joinClasses(
+        styles.twinklingStarPulse,
+        isDormant && !isCollected && styles.twinklingStarPulseDormant,
+        isCollected && styles.twinklingStarPulseCollected
+      )}
+      style={isDormant && !isCollected ? undefined : { animationDuration: `${twinkleDuration}s`, animationDelay: `${twinkleDelay}s` }}
     >
-      <IconStarFilled className={styles.twinklingStarIcon} size={size} color={color} aria-hidden="true" />
+      {shouldShimmer ? (
+        <span
+          className={styles.twinklingStarShimmer}
+          style={{ animationDuration: `${shimmerDuration}s`, animationDelay: `${shimmerDelay}s` }}
+        >
+          {icon}
+        </span>
+      ) : (
+        icon
+      )}
     </span>
   );
 }
@@ -230,6 +255,8 @@ function TwinklingStarShell({
   starRef,
   isCollected,
   isGone,
+  isCollectable = false,
+  isDormant = false,
   // Custom props destructured to prevent them from leaking into ...rest
   interactionMode,
   activationRadius,
@@ -266,6 +293,11 @@ function TwinklingStarShell({
   const phaseFraction = (motionSeed % 97) / 97;
   const resolvedDelay = Number(((twinkleDelay ?? 0) - phaseFraction * resolvedDuration).toFixed(2));
 
+  // Independent deterministic shimmer cadence (4.6s–6.8s) so collectable stars shimmer out of phase.
+  const shimmerDuration = Number((4.6 + ((motionSeed >>> 7) % 23) / 10).toFixed(2));
+  const shimmerPhase = ((motionSeed >>> 11) % 89) / 89;
+  const shimmerDelay = Number((-shimmerPhase * shimmerDuration).toFixed(2));
+
   const inlineStyle = getStarShellStyle(x, y, size, style);
   const collectionVisibility = starId && !isReady ? "hidden" : "visible";
   const animationProps = controls ? { animate: controls } : {};
@@ -281,7 +313,17 @@ function TwinklingStarShell({
       {...(rest as React.ComponentPropsWithoutRef<typeof motion.span>)}
     >
       <span className={styles.twinklingStarGlyph} style={getStarGlyphStyle(size)}>
-        <TwinklingStarGlyph size={size} twinkleDuration={resolvedDuration} twinkleDelay={resolvedDelay} color={color} isCollected={isCollected} />
+        <TwinklingStarGlyph
+          size={size}
+          twinkleDuration={resolvedDuration}
+          twinkleDelay={resolvedDelay}
+          shimmerDuration={shimmerDuration}
+          shimmerDelay={shimmerDelay}
+          color={color}
+          isCollected={isCollected}
+          isCollectable={isCollectable}
+          isDormant={isDormant}
+        />
       </span>
     </motion.span>
   );
@@ -335,6 +377,7 @@ function ProximityTwinklingStar({
   const { controls, starRef, position, basePositionRef } = useTwinklingStarMotion();
   const starId = useStableStarId(collectionId, x, y);
   const { isCollected, isGone, isReady, setIsCollected } = useTwinklingStarCollection(starId);
+  const isDormant = interactionMode === "gameState" && !global.active;
   const canChase =
     isReady &&
     !isGone &&
@@ -468,7 +511,21 @@ function ProximityTwinklingStar({
     viewportCursor.y,
   ]);
 
-  return <TwinklingStarShell x={x} y={y} {...rest} collectionId={starId} isReady={isReady} controls={controls} starRef={starRef} isCollected={isCollected} isGone={isGone} />;
+  return (
+    <TwinklingStarShell
+      x={x}
+      y={y}
+      {...rest}
+      collectionId={starId}
+      isReady={isReady}
+      controls={controls}
+      starRef={starRef}
+      isCollected={isCollected}
+      isGone={isGone}
+      isCollectable={canChase}
+      isDormant={isDormant}
+    />
+  );
 }
 
 export default function TwinklingStar(props: TwinklingStarProps) {
@@ -485,7 +542,7 @@ export default function TwinklingStar(props: TwinklingStarProps) {
     case "seed":
       return <ProximityTwinklingStar key={resetRevision} {...resolvedProps} />;
     case "fixed":
-      return <TwinklingStarShell key={resetRevision} {...resolvedProps} isCollected={false} />;
+      return <TwinklingStarShell key={resetRevision} {...resolvedProps} isCollected={false} isCollectable={false} isDormant={false} />;
     case "gameState":
     default:
       return <ProximityTwinklingStar key={resetRevision} {...resolvedProps} />;

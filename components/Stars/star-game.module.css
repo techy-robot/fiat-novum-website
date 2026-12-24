@@ -76,6 +76,22 @@
   animation-iteration-count: infinite;
 }
 
+/* Dormant stars stay completely still until activated. */
+.twinklingStarPulseDormant {
+  animation: none;
+  opacity: 0.6;
+}
+
+/* Occasional back-and-forth rotation shimmer applied only to currently collectable stars. */
+.twinklingStarShimmer {
+  display: grid;
+  place-items: center;
+  transform-origin: center;
+  animation-name: twinklingStarShimmer;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
 /* Collected stars fade out quickly instead of disappearing abruptly. */
 .twinklingStarPulseCollected {
   animation-name: twinklingStarFade;
@@ -162,8 +178,33 @@
     transition: none;
   }
 
-  .twinklingStarPulse {
+  .twinklingStarPulse,
+  .twinklingStarShimmer {
     animation: none;
+  }
+}
+
+@keyframes twinklingStarShimmer {
+  0%,
+  80%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  84% {
+    transform: rotate(-16deg);
+  }
+
+  88% {
+    transform: rotate(14deg);
+  }
+
+  92% {
+    transform: rotate(-10deg);
+  }
+
+  96% {
+    transform: rotate(8deg);
   }
 }
 
