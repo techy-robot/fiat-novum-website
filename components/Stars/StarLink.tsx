@@ -114,7 +114,13 @@ export default function StarLink({
       target={target}
       {...rest}
     >
-      <span className={styles.starLinkStars} aria-hidden="true">
+      <span
+        className={[
+          styles.starLinkStars,
+          global.active ? styles.starLinkStarsActive : styles.starLinkStarsDormant,
+        ].join(" ")}
+        aria-hidden="true"
+      >
         {STAR_POSITIONS.map((star, index) => (
           <TwinklingStar
             key={star.className}
@@ -125,6 +131,7 @@ export default function StarLink({
             twinkleDuration={2.1}
             twinkleDelay={star.delay}
             interactionMode="callback"
+            isActive={global.active}
             collectionId={getStarLinkCollectionId(destination, index)}
             callbackTarget={callbackTarget}
             callbackSequence={callbackSequence}

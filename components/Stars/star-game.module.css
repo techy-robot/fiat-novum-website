@@ -135,6 +135,19 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.starLinkStarsDormant {
+  opacity: 0.14;
+  transform: scale(0.88);
+  filter: none;
+}
+
+.starLinkStarsActive {
+  opacity: 1;
+  transform: scale(1);
+  filter: none;
 }
 
 .starLinkStar {
@@ -174,7 +187,8 @@
 @media (prefers-reduced-motion: reduce) {
 
   .starLink,
-  .starLink::before {
+  .starLink::before,
+  .starLinkStars {
     transition: none;
   }
 

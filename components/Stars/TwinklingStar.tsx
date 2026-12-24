@@ -49,6 +49,8 @@ export interface TwinklingStarProps extends Omit<React.HTMLAttributes<HTMLSpanEl
   twinkleDelay?: number;
   /** Optional icon color override; defaults to inheriting the current text color. */
   color?: string;
+  /** Internal flag used by StarLink to keep callback stars dormant until activated. */
+  isActive?: boolean;
 }
 
 type TwinklingStarMotionState = {
@@ -263,6 +265,7 @@ function TwinklingStarShell({
   callbackTarget,
   callbackSequence,
   onCallbackComplete,
+  isActive,
   ...rest
 }: TwinklingStarShellProps) {
 /* eslint-enable @typescript-eslint/no-unused-vars */
@@ -336,6 +339,7 @@ function CallbackTwinklingStar({
   callbackTarget,
   callbackSequence,
   onCallbackComplete,
+  isActive = true,
   ...rest
 }: TwinklingStarProps) {
   const { controls, starRef, basePositionRef } = useTwinklingStarMotion();
@@ -362,7 +366,21 @@ function CallbackTwinklingStar({
     });
   }, [basePositionRef, callbackSequence, callbackTarget, starId, controls, isCollected, isGone, isReady, onCallbackComplete, setIsCollected, starRef]);
 
-  return <TwinklingStarShell x={x} y={y} {...rest} collectionId={starId} isReady={isReady} controls={controls} starRef={starRef} isCollected={isCollected} isGone={isGone} />;
+  return (
+    <TwinklingStarShell
+      x={x}
+      y={y}
+      {...rest}
+      collectionId={starId}
+      isReady={isReady}
+      controls={controls}
+      starRef={starRef}
+      isCollected={isCollected}
+      isGone={isGone}
+      isCollectable={isActive}
+      isDormant={!isActive}
+    />
+  );
 }
 
 function ProximityTwinklingStar({
