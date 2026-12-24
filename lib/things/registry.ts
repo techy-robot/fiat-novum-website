@@ -1,6 +1,6 @@
 "use client";
 
-import { things } from "./core";
+import { things } from "./gamecore";
 import type { ThingDefinition } from "./types";
 
 /**

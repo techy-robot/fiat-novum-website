@@ -1,14 +1,12 @@
 "use client";
 
-import {
-  CONSTELLATION_UNLOCK_TOKEN,
-  hashId,
-  hashString,
-  readPersistedState,
-  writePersistedState,
-} from "@/lib/things/storage";
+import { things } from "@/lib/things/gamecore";
+import { ensureThingsRegistered } from "@/lib/things/registry";
+import { CONSTELLATION_UNLOCK_KEY, hashString } from "@/lib/things/storage";
 
 export { hashString };
+
+const SEED_GROUP = "seed";
 
 /**
  * Cursor position tracked relative to the star field.
@@ -97,134 +95,104 @@ type GameState = { active: boolean; total: number; collected: number; resetRevis
 type GameListener = (s: GameState) => void;
 
 /**
- * Observable singleton store for the star-game lifecycle and counters.
- * The shared hooks keep React in sync with this store so the rest of the UI can stay declarative.
+ * Compatibility facade over the shared `things` store for star-game components.
+ * Keeps existing hooks and Plasmic-registered components working unchanged while
+ * new easter eggs register directly via `lib/things/registry.ts`.
  */
 class StarGame {
   private state: GameState = { active: false, total: 0, collected: 0, resetRevision: 0 };
   private listeners = new Set<GameListener>();
-  private collector = createCollector();
-  private unlockedTokens = new Set<string>();
-  private collectedHashes = new Set<string>();
-  private hydrated = false;
+  private unsubscribeStore: (() => void) | null = null;
 
-  hydrate() {
-    if (this.hydrated) return;
-
-    this.hydrated = true;
-
-    const persisted = readPersistedState();
-    if (!persisted) return;
-
-    this.unlockedTokens = new Set(persisted.u);
-    this.collectedHashes = new Set(persisted.c);
-
-    const nextActive = this.unlockedTokens.has(CONSTELLATION_UNLOCK_TOKEN);
-    if (this.state.active !== nextActive) {
-      this.state = { ...this.state, active: nextActive };
-      this.emit();
-    }
+  constructor() {
+    ensureThingsRegistered();
   }
 
-  private persist() {
-    writePersistedState({
-      v: 1,
-      u: Array.from(this.unlockedTokens),
-      c: Array.from(this.collectedHashes),
+  private ensureStoreSubscription() {
+    if (this.unsubscribeStore) return;
+
+    this.unsubscribeStore = things.subscribe(() => {
+      this.syncFromStore();
     });
   }
 
-  private syncCounts() {
-    const total = this.collector.getSeedCount();
-    const collected = this.collector.getCollectedCount();
+  private syncFromStore() {
+    const active = things.isUnlocked(CONSTELLATION_UNLOCK_KEY);
+    const { total, collected } = things.getGroupCounts(SEED_GROUP);
+    const { resetRevision } = things.getSnapshot();
 
-    if (this.state.total !== total || this.state.collected !== collected) {
-      this.state = { ...this.state, total, collected };
+    if (
+      this.state.active !== active ||
+      this.state.total !== total ||
+      this.state.collected !== collected ||
+      this.state.resetRevision !== resetRevision
+    ) {
+      this.state = { active, total, collected, resetRevision };
       this.emit();
     }
   }
 
   private maybeStartGame() {
-    if (this.collector.allCollected() && !this.state.active) {
+    const { total, collected } = things.getGroupCounts(SEED_GROUP);
+    if (total > 0 && total === collected && !things.isUnlocked(CONSTELLATION_UNLOCK_KEY)) {
       this.start();
     }
   }
 
+  hydrate() {
+    ensureThingsRegistered();
+    this.ensureStoreSubscription();
+    things.hydrate();
+    this.syncFromStore();
+  }
+
   /** Register a seed star so it participates in the unlock check. */
   registerSeedStar(id: string) {
-    this.collector.register(id);
-
-    if (this.isCollected(id)) {
-      this.collector.markCollected(id);
-    }
-
-    this.syncCounts();
+    this.ensureStoreSubscription();
+    things.registerGroupItem(SEED_GROUP, id);
     this.maybeStartGame();
   }
 
   /** Remove a seed star from the unlock check unless it has already been collected. */
   unregisterSeedStar(id: string) {
-    this.collector.unregister(id);
-    this.syncCounts();
+    things.unregisterGroupItem(SEED_GROUP, id);
     this.maybeStartGame();
   }
 
   /** Mark a registered seed star as collected. */
   markSeedCollected(id: string) {
-    this.markCollected(id);
-    this.collector.markCollected(id);
-    this.syncCounts();
+    this.ensureStoreSubscription();
+    things.markCollected(id, SEED_GROUP);
     this.maybeStartGame();
   }
 
   /** Remember that a star has been collected on this device. */
   markCollected(id: string) {
-    const token = hashId(id);
-    if (this.collectedHashes.has(token)) return;
-
-    this.collectedHashes.add(token);
-    this.persist();
+    things.markCollected(id);
   }
 
   /** Read whether a star has already been collected on this device. */
   isCollected(id: string) {
-    return this.collectedHashes.has(hashId(id));
+    return things.isCollected(id);
   }
 
   /** Activate the field once the seed collection phase is complete. */
   start() {
-    if (!this.state.active) {
-      this.unlockedTokens.add(CONSTELLATION_UNLOCK_TOKEN);
-      this.state = { ...this.state, active: true };
-      this.persist();
-      this.emit();
-    }
+    things.unlock(CONSTELLATION_UNLOCK_KEY);
   }
 
   /** Return the store to its inactive state without touching progress counters. */
   stop() {
-    if (this.state.active) {
-      this.unlockedTokens.delete(CONSTELLATION_UNLOCK_TOKEN);
-      this.state = { ...this.state, active: false };
-      this.persist();
-      this.emit();
-    }
+    things.lock(CONSTELLATION_UNLOCK_KEY);
   }
 
   /** Reset both the lifecycle state and the progress counters. */
   reset() {
-    this.state = { active: false, total: 0, collected: 0, resetRevision: this.state.resetRevision + 1 };
-    this.collector = createCollector();
-    this.unlockedTokens.clear();
-    this.collectedHashes.clear();
-    this.hydrated = true;
-    this.persist();
-    this.emit();
+    things.reset();
   }
 
   /**
-  * Keep the shared counters aligned with the internal collector.
-   * This lets the rest of the UI react to stars mounting and unmounting dynamically.
+   * Keep the shared counters aligned for ad hoc consumers.
    */
   setCounts(total: number, collected: number) {
     if (this.state.total !== total || this.state.collected !== collected) {
@@ -251,6 +219,7 @@ class StarGame {
 
   /** Subscribe to updates. Returns cleanup function. */
   subscribe(listener: () => void) {
+    this.ensureStoreSubscription();
     this.listeners.add(listener);
     return () => {
       this.listeners.delete(listener);
