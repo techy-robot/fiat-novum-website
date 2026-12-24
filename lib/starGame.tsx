@@ -1,12 +1,11 @@
 "use client";
 
 import { things } from "@/lib/things/gamecore";
+import { CONSTELLATION_SEED_GROUP } from "@/lib/things/items/constellation";
 import { ensureThingsRegistered } from "@/lib/things/registry";
 import { CONSTELLATION_UNLOCK_KEY, hashString } from "@/lib/things/storage";
 
 export { hashString };
-
-const SEED_GROUP = "seed";
 
 /**
  * Cursor position tracked relative to the star field.
@@ -118,7 +117,7 @@ class StarGame {
 
   private syncFromStore() {
     const active = things.isUnlocked(CONSTELLATION_UNLOCK_KEY);
-    const { total, collected } = things.getGroupCounts(SEED_GROUP);
+    const { total, collected } = things.getGroupCounts(CONSTELLATION_SEED_GROUP);
     const { resetRevision } = things.getSnapshot();
 
     if (
@@ -132,13 +131,6 @@ class StarGame {
     }
   }
 
-  private maybeStartGame() {
-    const { total, collected } = things.getGroupCounts(SEED_GROUP);
-    if (total > 0 && total === collected && !things.isUnlocked(CONSTELLATION_UNLOCK_KEY)) {
-      this.start();
-    }
-  }
-
   hydrate() {
     ensureThingsRegistered();
     this.ensureStoreSubscription();
@@ -148,22 +140,21 @@ class StarGame {
 
   /** Register a seed star so it participates in the unlock check. */
   registerSeedStar(id: string) {
+    ensureThingsRegistered();
     this.ensureStoreSubscription();
-    things.registerGroupItem(SEED_GROUP, id);
-    this.maybeStartGame();
+    things.registerGroupItem(CONSTELLATION_SEED_GROUP, id);
   }
 
   /** Remove a seed star from the unlock check unless it has already been collected. */
   unregisterSeedStar(id: string) {
-    things.unregisterGroupItem(SEED_GROUP, id);
-    this.maybeStartGame();
+    things.unregisterGroupItem(CONSTELLATION_SEED_GROUP, id);
   }
 
   /** Mark a registered seed star as collected. */
   markSeedCollected(id: string) {
+    ensureThingsRegistered();
     this.ensureStoreSubscription();
-    things.markCollected(id, SEED_GROUP);
-    this.maybeStartGame();
+    things.markCollected(id, CONSTELLATION_SEED_GROUP);
   }
 
   /** Remember that a star has been collected on this device. */
