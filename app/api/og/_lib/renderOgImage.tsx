@@ -1,149 +1,298 @@
 import { ImageResponse } from 'next/og';
 import fs from 'fs';
 import path from 'path';
+import type { OgImageAlign, OgVariant } from '@/lib/og';
 
-const MINT_GREEN = '#00FFA5';
-const BRAND_SOFT = '#45ABB7';
-const DEEP_BLACK = '#000000';
+export type { OgVariant };
+
+// Colors matching the main site (Plasmic tokens & post background)
+const BG_COLOR = '#0c161b';
+const MINT = '#00ffa5';
+const DARK_TEXT = '#090d10';
+
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
+
+const HEADER_LOGO_PATH = '/plasmic/fiat_novum/images/youtubeChannelLogoV3Png.png';
+
+const MIME_BY_EXT: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+};
+
+const OBJECT_POSITION_BY_ALIGN: Record<OgImageAlign, string> = {
+  center: 'center center',
+  top: 'center top',
+  bottom: 'center bottom',
+  left: 'left center',
+  right: 'right center',
+};
 
 let tarsBuffer: Buffer | undefined;
-let nunitoBuffer: Buffer | undefined;
 
 try {
   const fontsDir = path.join(process.cwd(), 'app/api/og/_fonts');
   tarsBuffer = fs.readFileSync(path.join(fontsDir, 'TarsMonoSmooth.ttf'));
-  nunitoBuffer = fs.readFileSync(path.join(fontsDir, 'Nunito-Regular.ttf'));
 } catch (error) {
-  console.warn('Could not load custom OG fonts, falling back to system defaults:', error);
+  console.warn('Could not load custom OG font, falling back to system default:', error);
 }
 
 const fontOptions: Array<{ name: string; data: Buffer; style: 'normal' }> = [];
 if (tarsBuffer) {
   fontOptions.push({ name: 'TarsMono', data: tarsBuffer, style: 'normal' });
 }
-if (nunitoBuffer) {
-  fontOptions.push({ name: 'Nunito', data: nunitoBuffer, style: 'normal' });
-}
+
+const displayFont = tarsBuffer ? 'TarsMono' : 'monospace';
 
 export interface RenderOgImageOptions {
-  title: string;
-  summary: string;
-  routeLabel: string;
+  variant?: OgVariant;
+  /** Kept for API compatibility; platforms render og:title natively. */
+  title?: string;
+  /** Kept for API compatibility; platforms render og:description natively. */
+  summary?: string;
+  /** Local public path like `/images/projects/cackle/cover.jpg` */
+  image?: string;
+  align?: string;
+  /** Kept for API compatibility. */
+  pathLabel?: string;
 }
 
-/** Render a 1200x630 Open Graph card using Satori/ImageResponse. */
-export function renderOgImage({ title, summary, routeLabel }: RenderOgImageOptions) {
+function normalizeObjectPosition(align?: string): string {
+  if (!align) return 'center center';
+  return OBJECT_POSITION_BY_ALIGN[align as OgImageAlign] ?? 'center center';
+}
 
-  return new ImageResponse(
-    (
+/**
+ * Safely resolve a local image inside `public/` into a base64 data URI.
+ * Returns `null` if the path is invalid, escapes `public/`, is missing, or is unsupported.
+ */
+function loadLocalImageDataUri(publicPath?: string): string | null {
+  if (!publicPath || !publicPath.startsWith('/')) return null;
+
+  const publicDir = path.resolve(process.cwd(), 'public');
+  const relativePath = publicPath.replace(/^\/+/, '');
+  const resolved = path.resolve(publicDir, relativePath);
+
+  // Prevent path traversal outside public/
+  if (!resolved.startsWith(publicDir + path.sep)) {
+    return null;
+  }
+
+  const ext = path.extname(resolved).toLowerCase();
+  const mime = MIME_BY_EXT[ext];
+  if (!mime) return null;
+
+  try {
+    if (!fs.existsSync(resolved)) return null;
+    const buffer = fs.readFileSync(resolved);
+    return `data:${mime};base64,${buffer.toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
+const headerLogoDataUri = loadLocalImageDataUri(HEADER_LOGO_PATH);
+
+/**
+ * Logo + mint rounded name box matching `PlasmicPageSupportCustomHeader`.
+ * The logo image and the mint box share the exact same vertical `height`.
+ */
+function HeaderBrand({
+  height,
+  fontSize,
+  padX,
+  gap,
+  radius,
+}: {
+  height: number;
+  fontSize: number;
+  padX: number;
+  gap: number;
+  radius: number;
+}) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {headerLogoDataUri ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={headerLogoDataUri}
+          alt="Fiat Novum"
+          width={height}
+          height={height}
+          style={{
+            width: height,
+            height,
+            objectFit: 'contain',
+          }}
+        />
+      ) : null}
+
       <div
         style={{
-          height: '100%',
-          width: '100%',
           display: 'flex',
           flexDirection: 'column',
-          backgroundColor: DEEP_BLACK,
-          color: '#ffffff',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height,
+          backgroundColor: MINT,
+          color: DARK_TEXT,
+          borderRadius: radius,
+          paddingLeft: padX,
+          paddingRight: padX,
+          marginLeft: headerLogoDataUri ? gap : 0,
+          fontFamily: displayFont,
+          fontWeight: 700,
+          fontSize,
+          lineHeight: 1.15,
+          textAlign: 'center',
         }}
       >
-        {/* Top Navbar Simulation Block */}
-        <div
-          style={{
-            display: 'flex',
-            width: '100%',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '40px 60px',
-            backgroundColor: DEEP_BLACK,
-          }}
-        >
-          {/* Mint Logo Box using TarsMono */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              border: `3px solid ${MINT_GREEN}`,
-              padding: '6px 16px',
-              borderRadius: '6px',
-              fontFamily: tarsBuffer ? 'TarsMono' : 'monospace',
-            }}
-          >
-            <span style={{ fontSize: 18, fontWeight: 900, color: MINT_GREEN, letterSpacing: '0.05em', lineHeight: 1.1 }}>
-              FIAT NOVUM
-            </span>
-            <span style={{ fontSize: 18, fontWeight: 900, color: MINT_GREEN, letterSpacing: '0.05em', lineHeight: 1.1 }}>
-              ENGINEERING
-            </span>
-          </div>
-
-          <span style={{ fontSize: 20, color: MINT_GREEN, opacity: 0.8, fontFamily: tarsBuffer ? 'TarsMono' : 'monospace' }}>
-            {routeLabel}
-          </span>
-        </div>
-
-        {/* Dynamic Big Title */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            backgroundColor: DEEP_BLACK,
-            paddingBottom: '30px',
-            paddingLeft: '60px',
-            paddingRight: '60px',
-          }}
-        >
-          <h1
-            style={{
-              fontSize: 56,
-              fontWeight: 'bold',
-              color: MINT_GREEN,
-              margin: 0,
-              textAlign: 'center',
-              letterSpacing: '0.02em',
-              lineHeight: 1.2,
-              fontFamily: tarsBuffer ? 'TarsMono' : 'monospace',
-              textTransform: 'uppercase',
-            }}
-          >
-            {title}
-          </h1>
-        </div>
-
-        {/* Bottom Horizon: Gradient & Nunito Paragraph Container */}
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            flex: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundImage: `linear-gradient(to bottom, ${DEEP_BLACK} 0%, ${MINT_GREEN} 65%, ${BRAND_SOFT} 100%)`,
-            padding: '0 80px',
-          }}
-        >
-          <p
-            style={{
-              fontSize: 32,
-              color: DEEP_BLACK,
-              textAlign: 'center',
-              lineHeight: 1.4,
-              margin: 0,
-              fontWeight: '500',
-              fontFamily: nunitoBuffer ? 'Nunito' : 'sans-serif',
-              width: '1000px',
-            }}
-          >
-            {summary}
-          </p>
-        </div>
+        <span>FIAT NOVUM</span>
+        <span>ENGINEERING</span>
       </div>
-    ),
-    {
-      width: 1200,
-      height: 630,
-      fonts: fontOptions,
-    }
+    </div>
   );
 }
 
+/**
+ * Centered brand-only layout used for both `default` and `no-image` cards.
+ * Sized large with safe padding for platform cropping (Discord, Slack, X, iMessage, LinkedIn).
+ */
+function BrandOnlyLayout() {
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: BG_COLOR,
+        padding: 72,
+      }}
+    >
+      <HeaderBrand
+        height={200}
+        fontSize={50}
+        padX={44}
+        gap={36}
+        radius={22}
+      />
+    </div>
+  );
+}
+
+/**
+ * Split layout for pages with a cover image: large header brand on the left,
+ * framed cover image on the right. No duplicated title or summary text.
+ */
+function ImageLayout({
+  imageDataUri,
+  align,
+}: {
+  imageDataUri: string;
+  align?: string;
+}) {
+  const objectPosition = normalizeObjectPosition(align);
+
+  return (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: BG_COLOR,
+        padding: 48,
+      }}
+    >
+      {/* Left side: centered header brand */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: 520,
+          paddingRight: 28,
+        }}
+      >
+        <HeaderBrand
+          height={120}
+          fontSize={30}
+          padX={24}
+          gap={20}
+          radius={14}
+        />
+      </div>
+
+      {/* Right side: cover image */}
+      <div
+        style={{
+          display: 'flex',
+          width: 556,
+          height: 534,
+          borderRadius: 16,
+          overflow: 'hidden',
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageDataUri}
+          alt=""
+          width={556}
+          height={534}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Render a minimal 1200x630 Open Graph card:
+ * - `default` / `no-image`: Large centered logo + mint name box on plain `#0c161b`
+ * - `image`: Logo + mint name box on the left, framed cover image on the right
+ */
+export function renderOgImage({
+  variant,
+  image,
+  align,
+}: RenderOgImageOptions) {
+  const imageDataUri = loadLocalImageDataUri(image);
+
+  const useImageLayout =
+    variant !== 'default' && variant !== 'no-image' && Boolean(imageDataUri);
+
+  const element = useImageLayout && imageDataUri ? (
+    <ImageLayout imageDataUri={imageDataUri} align={align} />
+  ) : (
+    <BrandOnlyLayout />
+  );
+
+  return new ImageResponse(element, {
+    width: OG_WIDTH,
+    height: OG_HEIGHT,
+    fonts: fontOptions,
+    headers: {
+      'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+    },
+  });
+}
