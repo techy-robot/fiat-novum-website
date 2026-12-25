@@ -646,6 +646,12 @@
           "name": "NewsletterSubscribe",
           "displayName": "NewsletterSubscribe",
           "componentImportPath": "@/components/ContentComponents/NewsletterSubscribe"
+        },
+        {
+          "id": "WfC-6PKS10FH",
+          "name": "StarOfBethlehem",
+          "displayName": "StarOfBethlehem",
+          "componentImportPath": "@/components/Stars/StarOfBethlehem"
         }
       ],
       "customFunctions": []
