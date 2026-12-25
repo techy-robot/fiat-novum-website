@@ -4,7 +4,7 @@
   position: relative;
 }
 .svg {
-  color: var(--token-K0B3Pb04HWqq);
+  color: var(--token-W1ScpvjFaWi_);
   width: 10px;
   height: 10px;
   transform: translate3d(0px, 3px, 0px);
@@ -19,5 +19,5 @@
   transform: translate3d(3px, 0px, 0px) rotate3d(0, 0, 1, -90deg);
 }
 .svgdark {
-  color: var(--token-GVsoIpJlGJFU);
+  color: var(--token-W1ScpvjFaWi_);
 }

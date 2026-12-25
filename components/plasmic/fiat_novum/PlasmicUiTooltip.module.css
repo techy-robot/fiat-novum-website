@@ -18,18 +18,18 @@
 .freeBox {
   display: flex;
   position: relative;
-  background: var(--token-GVsoIpJlGJFU);
+  background: var(--token-OTSA-Q13NP_q);
   flex-direction: column;
   justify-content: flex-start;
   align-items: flex-start;
   width: auto;
   row-gap: var(--token-zCZ4UkeS8Qlx);
-  border-radius: var(--token-BdshjNcEeSD0);
+  border-radius: var(--token-Vnp28_glErJt);
   padding: var(--token-HdmhJwAw8PY-);
+  border: var(--token-KCyQ8PYHLGr-) solid var(--token-W1ScpvjFaWi_);
 }
 .slotTargetContent {
-  color: #f9fafb;
-  font-family: var(--token-IQ_wlK9jIwE0);
+  color: var(--token-Pr-CQxrq8NsF);
   font-size: var(--token-Jv9klbmrC1HZ);
   line-height: var(--token-TZviWh4oB8N5);
 }
