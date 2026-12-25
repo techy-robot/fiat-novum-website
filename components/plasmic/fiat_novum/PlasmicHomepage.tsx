@@ -656,7 +656,7 @@ const PlasmicDescendants = {
   pageSupportCustomHeader: ["pageSupportCustomHeader"],
   starGlowSurface: ["starGlowSurface", "starOfBethlehem"],
   starOfBethlehem: ["starOfBethlehem"],
-  reveal: ["reveal", "type", "type2", "type3", "type4"],
+  reveal: ["reveal", "type", "type2", "type3", "type4", "text"],
   type: ["type"],
   type2: ["type2"],
   type3: ["type3"],
