@@ -2,14 +2,15 @@
   width: 300px;
   box-sizing: border-box;
   object-fit: cover;
-  background: var(--token-K0B3Pb04HWqq);
+  background: var(--token-OTSA-Q13NP_q);
   position: relative;
   overflow: auto;
   box-shadow:
     0px 0px 12px 0px #00000040,
     0px 0px 0px 0.5px #e5e7eb;
-  border-radius: var(--token-rwGsqMnzf7tR);
+  border-radius: var(--token-Vnp28_glErJt);
   padding: var(--token-D4rW6OTuoU8G);
+  border: var(--token-KCyQ8PYHLGr-) solid var(--token-W1ScpvjFaWi_);
 }
 .ariaListBox:global(.__wab_instance) {
   box-sizing: border-box;
