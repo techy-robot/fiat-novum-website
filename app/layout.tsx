@@ -2,6 +2,7 @@
 import "@/styles/globals.css";
 import "../components/plasmic/fiat_novum/plasmic.css"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/projectcss
 import PageSupportCustomFooter from "@/components/PageSupport/PageSupportCustomFooter";
+import FloatingWidget from "@/components/Stars/FloatingWidget";
 import { Metadata } from "next";
 import { buildOgImageUrl } from "@/lib/og";
 
@@ -86,6 +87,8 @@ export default function RootLayout({
           {/* Render it as a standard React component */}
           <PageSupportCustomFooter />
         </footer>
+
+        <FloatingWidget />
       </body>
     </html>
   );
