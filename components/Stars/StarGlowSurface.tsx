@@ -10,12 +10,10 @@ import Link from "next/link";
  * Visual surface for the star-field glow.
  * Any div can use this wrapper to get the cursor glow and active cursor styling.
  */
-export interface StarGlowSurfaceProps extends React.HTMLAttributes<HTMLElement> {
-  completionMessage?: React.ReactNode;
-}
+export type StarGlowSurfaceProps = React.HTMLAttributes<HTMLElement>;
 
 const StarGlowSurface = React.forwardRef<HTMLElement, StarGlowSurfaceProps>(function StarGlowSurface(
-  { children, className, style, completionMessage, ...rest },
+  { children, className, style, ...rest },
   ref
 ) {
   const { cursor, onPointerMove, onPointerLeave } = useContainerCursor();
@@ -60,11 +58,6 @@ const StarGlowSurface = React.forwardRef<HTMLElement, StarGlowSurfaceProps>(func
       {...rest}
     >
       {glowEnabled && <span aria-hidden="true" className={styles.cursorGlow} />}
-      {global.active && completionMessage && (
-        <Component className={styles.completionMessageContainer}>
-          {completionMessage}
-        </Component>
-      )}
       {children}
     </Component>
   );
