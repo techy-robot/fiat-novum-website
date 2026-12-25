@@ -128,7 +128,6 @@ function renderSectionItems(section: MetadataSectionData): React.ReactNode {
                 size={16}
                 stroke={1.5}
                 color="var(--plasmic-token-basic-black)"
-                style={{ marginRight: "6px" }}
               />
             ) : undefined
           }

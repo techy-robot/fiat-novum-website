@@ -80,7 +80,6 @@ export default function SkillsMarquee({ skills, speed = 30 }: SkillsMarqueeProps
                   size={20}
                   stroke={1.5}
                   color="var(--plasmic-token-basic-black)"
-                  style={{ marginRight: "8px" }}
                 />
               }
             />
