@@ -432,7 +432,7 @@ function PlasmicHomepage__RenderFunc(props: {
                       style={{ fontStyle: "italic" }}
                     >
                       {
-                        '"Any sufficiently advanced technology is indistinguishable from magic"'
+                        '"Any sufficiently advanced technology is indistinguishable from magic" -  Arthur C. Clarke'
                       }
                     </span>
                   </React.Fragment>
