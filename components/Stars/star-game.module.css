@@ -148,6 +148,7 @@
   opacity: 1;
   transform: scale(1);
   filter: none;
+  transition-delay: 2s;
 }
 
 .starLinkStar {
