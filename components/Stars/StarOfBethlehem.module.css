@@ -1,0 +1,182 @@
+.anchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: auto;
+}
+
+.popoverTrigger:global(.__wab_instance) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.popoverTrigger:focus-visible {
+  outline: 2px solid var(--plasmic-token-brand-brand, #fde68a);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+.starTrigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+}
+
+.starTrigger:hover {
+  transform: scale(1.16);
+}
+
+.starHalo {
+  position: absolute;
+  inset: -45%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--bethlehem-color, #fff4c2) 52%, transparent) 0%,
+    color-mix(in srgb, var(--bethlehem-color, #fde68a) 22%, transparent) 38%,
+    transparent 70%
+  );
+  filter: blur(8px);
+  animation-name: bethlehemHalo;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.starPulse {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--bethlehem-color, #fff4c2) 85%, transparent))
+    drop-shadow(0 0 18px color-mix(in srgb, var(--bethlehem-color, #fde68a) 45%, transparent));
+  animation-name: bethlehemTwinkle;
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  animation-iteration-count: infinite;
+}
+
+.starSvg {
+  display: block;
+}
+
+.starTrigger:hover .starPulse {
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--bethlehem-color, #fff4c2) 95%, transparent))
+    drop-shadow(0 0 26px color-mix(in srgb, var(--bethlehem-color, #fde68a) 68%, transparent));
+}
+
+.popoverContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(340px, calc(100vw - 2rem));
+  padding: 1.25rem 1.25rem 1.15rem;
+  box-sizing: border-box;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.headerMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.headerStar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--bethlehem-color, #fff4c2) 65%, transparent));
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.reference {
+  margin: 0;
+  font-family: var(--font-body, "Nunito", sans-serif);
+  font-size: 0.8rem;
+  line-height: 1.25;
+  opacity: 0.78;
+  color: inherit;
+}
+
+.closeButton:global(.__wab_instance) {
+  flex-shrink: 0;
+}
+
+.verseBlock {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body, "Nunito", sans-serif);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: inherit;
+  text-align: left;
+}
+
+.verseNumber {
+  display: inline-block;
+  margin-right: 0.18rem;
+  font-family: var(--font-heading, "Space Mono", monospace);
+  font-size: 0.7em;
+  font-weight: 700;
+  color: var(--plasmic-token-brand-brand, #fde68a);
+  vertical-align: super;
+  line-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starTrigger {
+    transition: none;
+  }
+
+  .starHalo,
+  .starPulse {
+    animation: none;
+  }
+}
+
+@keyframes bethlehemTwinkle {
+  0%,
+  100% {
+    opacity: 0.86;
+    transform: scale(0.94);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes bethlehemHalo {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 0.95;
+    transform: scale(1.18);
+  }
+}

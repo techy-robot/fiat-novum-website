@@ -3,6 +3,7 @@ import { initPlasmicLoader } from "@plasmicapp/loader-nextjs";
 import ResetStarGameButton from "@/components/Stars/ResetStarGameButton";
 import StarGlowSurface from "@/components/Stars/StarGlowSurface";
 import StarLink from "@/components/Stars/StarLink";
+import StarOfBethlehem from "@/components/Stars/StarOfBethlehem";
 import TwinklingStar from "@/components/Stars/TwinklingStar";
 import Breadcrumbs from "@/components/UI/Breadcrumbs";
 import Icon from "@/components/UI/Icon";
@@ -74,6 +75,31 @@ PLASMIC.registerComponent(TwinklingStar, {
     twinkleDelay: { type: "number", displayName: "Twinkle delay", defaultValue: 0, advanced: true },
     color: { type: "string", displayName: "Icon color", defaultValue: "currentColor", advanced: true },
     collectionId: { type: "string", displayName: "Collection ID", description: "Stable identifier used to persist collection state on the device. Falls back to a position-based identifier if left blank." },
+  },
+  styleSections: true,
+});
+
+PLASMIC.registerComponent(StarOfBethlehem, {
+  name: "StarOfBethlehem",
+  displayName: "Star of Bethlehem",
+  description: "A seasonal star that appears only on December 24 and 25 and opens a Luke 2:9–12 popup when clicked.",
+  section: STAR_GAME_SECTION,
+  importPath: "@/components/Stars/StarOfBethlehem",
+  isDefaultExport: true,
+  props: {
+    x: { type: "string", displayName: "X", defaultValue: "78%" },
+    y: { type: "string", displayName: "Y", defaultValue: "18%" },
+    size: { type: "number", displayName: "Size", defaultValue: 38 },
+    color: { type: "string", displayName: "Star color", defaultValue: "#fff4c2", advanced: true },
+    twinkleDuration: { type: "number", displayName: "Twinkle duration", defaultValue: 3.2, advanced: true },
+    twinkleDelay: { type: "number", displayName: "Twinkle delay", defaultValue: 0, advanced: true },
+    alwaysVisible: {
+      type: "boolean",
+      displayName: "Always visible",
+      defaultValue: false,
+      description: "Preview the star outside of December 24–25.",
+      advanced: true,
+    },
   },
   styleSections: true,
 });

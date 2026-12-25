@@ -66,7 +66,7 @@ import { generateDynamicMetadata, PageCtx } from "./PlasmicHomepageServer"; // p
 import PageSupportCustomHeader from "../../PageSupport/PageSupportCustomHeader"; // plasmic-import: lVLsklxwqNh2/component
 import StarGlowSurface from "@/components/Stars/StarGlowSurface"; // plasmic-import: hQM1E7ocOG30/codeComponent
 import TwinklingStar from "@/components/Stars/TwinklingStar"; // plasmic-import: s3DLyi4vLIfb/codeComponent
-import ResetStarGameButton from "@/components/Stars/ResetStarGameButton"; // plasmic-import: l-ftsQOgs2u5/codeComponent
+import StarOfBethlehem from "@/components/Stars/StarOfBethlehem"; // plasmic-import: WfC-6PKS10FH/codeComponent
 import { Reveal } from "@plasmicpkgs/react-awesome-reveal";
 import { _useGlobalVariants } from "./plasmic"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/projectModule
 import { _useStyleTokens } from "./PlasmicStyleTokensProvider"; // plasmic-import: 77YCnrwhevb2XmBSeMeRKC/styleTokensProvider
@@ -115,7 +115,7 @@ export type PlasmicHomepage__OverridesType = {
   root?: Flex__<"div">;
   pageSupportCustomHeader?: Flex__<typeof PageSupportCustomHeader>;
   starGlowSurface?: Flex__<typeof StarGlowSurface>;
-  resetStarGameButton?: Flex__<typeof ResetStarGameButton>;
+  starOfBethlehem?: Flex__<typeof StarOfBethlehem>;
   reveal?: Flex__<typeof Reveal>;
   type?: Flex__<"div">;
   type2?: Flex__<"div">;
@@ -290,6 +290,19 @@ function PlasmicHomepage__RenderFunc(props: {
                 twinkleDuration={2.7}
                 x={"30vw"}
                 y={"50%"}
+              />
+
+              <StarOfBethlehem
+                data-plasmic-name={"starOfBethlehem"}
+                data-plasmic-override={overrides.starOfBethlehem}
+                alwaysVisible={false}
+                className={classNames("__wab_instance", sty.starOfBethlehem)}
+                color={"#fff4c2"}
+                size={38}
+                twinkleDelay={0}
+                twinkleDuration={3.2}
+                x={"78%"}
+                y={"18%"}
               />
 
               <TwinklingStar
@@ -645,7 +658,7 @@ const PlasmicDescendants = {
     "root",
     "pageSupportCustomHeader",
     "starGlowSurface",
-    "resetStarGameButton",
+    "starOfBethlehem",
     "reveal",
     "type",
     "type2",
@@ -655,8 +668,8 @@ const PlasmicDescendants = {
     "moreProjects"
   ],
   pageSupportCustomHeader: ["pageSupportCustomHeader"],
-  starGlowSurface: ["starGlowSurface", "resetStarGameButton"],
-  resetStarGameButton: ["resetStarGameButton"],
+  starGlowSurface: ["starGlowSurface", "starOfBethlehem"],
+  starOfBethlehem: ["starOfBethlehem"],
   reveal: ["reveal", "type", "type2", "type3", "type4"],
   type: ["type"],
   type2: ["type2"],
@@ -672,7 +685,7 @@ type NodeDefaultElementType = {
   root: "div";
   pageSupportCustomHeader: typeof PageSupportCustomHeader;
   starGlowSurface: typeof StarGlowSurface;
-  resetStarGameButton: typeof ResetStarGameButton;
+  starOfBethlehem: typeof StarOfBethlehem;
   reveal: typeof Reveal;
   type: "div";
   type2: "div";
@@ -746,7 +759,7 @@ export const PlasmicHomepage = Object.assign(
     // Helper components rendering sub-elements
     pageSupportCustomHeader: makeNodeComponent("pageSupportCustomHeader"),
     starGlowSurface: makeNodeComponent("starGlowSurface"),
-    resetStarGameButton: makeNodeComponent("resetStarGameButton"),
+    starOfBethlehem: makeNodeComponent("starOfBethlehem"),
     reveal: makeNodeComponent("reveal"),
     type: makeNodeComponent("type"),
     type2: makeNodeComponent("type2"),
