@@ -37,6 +37,8 @@ export interface TwinklingStarProps extends Omit<React.HTMLAttributes<HTMLSpanEl
   interactionMode?: "seed" | "gameState" | "callback" | "fixed";
   /** Override for the radius where the star starts moving. */
   activationRadius?: number;
+  /** Optional hover target in viewport coordinates; callback stars zoom close to it and spring back when cleared. */
+  hoverTarget?: Position | null;
   /** Cursor or click target, provided in viewport coordinates. */
   callbackTarget?: Position | null;
   /** Bump the callback trigger so the star can react to repeated clicks at the same point. */
@@ -267,6 +269,7 @@ function TwinklingStarShell({
   activationRadius,
   callbackTarget,
   callbackSequence,
+  hoverTarget,
   onCallbackComplete,
   isActive,
   ...rest
@@ -339,6 +342,7 @@ function CallbackTwinklingStar({
   x,
   y,
   collectionId,
+  hoverTarget,
   callbackTarget,
   callbackSequence,
   onCallbackComplete,
@@ -348,6 +352,38 @@ function CallbackTwinklingStar({
   const { controls, starRef, basePositionRef } = useTwinklingStarMotion();
   const starId = useStableStarId(collectionId, x, y);
   const { isCollected, isGone, isReady, setIsCollected } = useTwinklingStarCollection(starId);
+  const hasHoveredRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!isReady || isCollected || isGone || callbackTarget) return;
+
+    if (!isActive || !hoverTarget) {
+      if (hasHoveredRef.current) {
+        hasHoveredRef.current = false;
+        void controls.start(
+          { x: 0, y: 0, scale: 1 },
+          { type: "spring", stiffness: 220, damping: 18 }
+        );
+      }
+      return;
+    }
+
+    hasHoveredRef.current = true;
+    const target = getLocalCursorPosition(hoverTarget, starRef.current);
+    const basePosition = basePositionRef.current ?? { x: 0, y: 0 };
+    const dx = target.x - basePosition.x;
+    const dy = target.y - basePosition.y;
+    const dist = Math.hypot(dx, dy);
+
+    // Stop just short of the cursor so stars cluster closely around it instead of stacking.
+    const hoverGap = 14;
+    const pullRatio = dist > hoverGap ? (dist - hoverGap) / dist : 0;
+
+    void controls.start(
+      { x: dx * pullRatio, y: dy * pullRatio, scale: 1.08 },
+      { type: "spring", stiffness: 320, damping: 20, mass: 0.65 }
+    );
+  }, [basePositionRef, callbackTarget, controls, hoverTarget, isActive, isCollected, isGone, isReady, starRef]);
 
   React.useEffect(() => {
     if (!isReady || !callbackTarget || isCollected || isGone) return;

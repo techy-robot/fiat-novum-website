@@ -42,16 +42,52 @@ export default function StarLink({
   children,
   className,
   onClick,
+  onPointerEnter,
+  onPointerMove,
+  onPointerLeave,
   target,
   ...rest
 }: StarLinkProps) {
   const router = useRouter();
   const global = useGameState();
   const [isCollecting, setIsCollecting] = React.useState(false);
+  const [hoverTarget, setHoverTarget] = React.useState<{ x: number; y: number } | null>(null);
   const [callbackTarget, setCallbackTarget] = React.useState<{ x: number; y: number } | null>(null);
   const [callbackSequence, setCallbackSequence] = React.useState(0);
   const [completedCount, setCompletedCount] = React.useState(0);
   const destination = href ?? "/";
+
+  const updateHoverTarget = React.useCallback(
+    (event: React.PointerEvent<HTMLAnchorElement>) => {
+      if (event.pointerType === "touch" || !global.active || isCollecting) return;
+      setHoverTarget({ x: event.clientX, y: event.clientY });
+    },
+    [global.active, isCollecting]
+  );
+
+  const handlePointerEnter = React.useCallback(
+    (event: React.PointerEvent<HTMLAnchorElement>) => {
+      onPointerEnter?.(event);
+      updateHoverTarget(event);
+    },
+    [onPointerEnter, updateHoverTarget]
+  );
+
+  const handlePointerMove = React.useCallback(
+    (event: React.PointerEvent<HTMLAnchorElement>) => {
+      onPointerMove?.(event);
+      updateHoverTarget(event);
+    },
+    [onPointerMove, updateHoverTarget]
+  );
+
+  const handlePointerLeave = React.useCallback(
+    (event: React.PointerEvent<HTMLAnchorElement>) => {
+      onPointerLeave?.(event);
+      setHoverTarget(null);
+    },
+    [onPointerLeave]
+  );
 
   React.useEffect(() => {
     if (!isCollecting) return;
@@ -98,6 +134,9 @@ export default function StarLink({
     <Link
       href={destination}
       onClick={handleClick}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedby}
       aria-hidden={ariaHidden}
@@ -133,6 +172,7 @@ export default function StarLink({
             interactionMode="callback"
             isActive={global.active}
             collectionId={getStarLinkCollectionId(destination, index)}
+            hoverTarget={hoverTarget}
             callbackTarget={callbackTarget}
             callbackSequence={callbackSequence}
             onCallbackComplete={() => setCompletedCount((value) => value + 1)}
