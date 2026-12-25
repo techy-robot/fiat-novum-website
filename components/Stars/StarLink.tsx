@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import TwinklingStar from "./TwinklingStar";
 import { useGameState } from "@/hooks/useGameState";
 import styles from "./star-game.module.css";
-import { starGame } from "@/lib/starGame";
+import { things } from "@/lib/things/gamecore";
 
 export interface StarLinkProps extends Omit<React.ComponentPropsWithoutRef<typeof Link>, "children" | "href"> {
   href?: string;
@@ -29,7 +29,7 @@ function getStarLinkCollectionId(href: string, index: number) {
 
 function getStarLinkCollectedCount(href: string) {
   return STAR_POSITIONS.reduce((count, _, index) => {
-    return count + (starGame.isCollected(getStarLinkCollectionId(href, index)) ? 1 : 0);
+    return count + (things.isCollected(getStarLinkCollectionId(href, index)) ? 1 : 0);
   }, 0);
 }
 
@@ -42,16 +42,52 @@ export default function StarLink({
   children,
   className,
   onClick,
+  onPointerEnter,
+  onPointerMove,
+  onPointerLeave,
   target,
   ...rest
 }: StarLinkProps) {
   const router = useRouter();
   const global = useGameState();
   const [isCollecting, setIsCollecting] = React.useState(false);
+  const [hoverTarget, setHoverTarget] = React.useState<{ x: number; y: number } | null>(null);
   const [callbackTarget, setCallbackTarget] = React.useState<{ x: number; y: number } | null>(null);
   const [callbackSequence, setCallbackSequence] = React.useState(0);
   const [completedCount, setCompletedCount] = React.useState(0);
   const destination = href ?? "/";
+
+  const updateHoverTarget = React.useCallback(
+    (event: React.PointerEvent<HTMLAnchorElement>) => {
+      if (event.pointerType === "touch" || !global.active || isCollecting) return;
+      setHoverTarget({ x: event.clientX, y: event.clientY });
+    },
+    [global.active, isCollecting]
+  );
+
+  const handlePointerEnter = React.useCallback(
+    (event: React.PointerEvent<HTMLAnchorElement>) => {
+      onPointerEnter?.(event);
+      updateHoverTarget(event);
+    },
+    [onPointerEnter, updateHoverTarget]
+  );
+
+  const handlePointerMove = React.useCallback(
+    (event: React.PointerEvent<HTMLAnchorElement>) => {
+      onPointerMove?.(event);
+      updateHoverTarget(event);
+    },
+    [onPointerMove, updateHoverTarget]
+  );
+
+  const handlePointerLeave = React.useCallback(
+    (event: React.PointerEvent<HTMLAnchorElement>) => {
+      onPointerLeave?.(event);
+      setHoverTarget(null);
+    },
+    [onPointerLeave]
+  );
 
   React.useEffect(() => {
     if (!isCollecting) return;
@@ -98,6 +134,9 @@ export default function StarLink({
     <Link
       href={destination}
       onClick={handleClick}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedby}
       aria-hidden={ariaHidden}
@@ -114,7 +153,13 @@ export default function StarLink({
       target={target}
       {...rest}
     >
-      <span className={styles.starLinkStars} aria-hidden="true">
+      <span
+        className={[
+          styles.starLinkStars,
+          global.active ? styles.starLinkStarsActive : styles.starLinkStarsDormant,
+        ].join(" ")}
+        aria-hidden="true"
+      >
         {STAR_POSITIONS.map((star, index) => (
           <TwinklingStar
             key={star.className}
@@ -125,7 +170,9 @@ export default function StarLink({
             twinkleDuration={2.1}
             twinkleDelay={star.delay}
             interactionMode="callback"
+            isActive={global.active}
             collectionId={getStarLinkCollectionId(destination, index)}
+            hoverTarget={hoverTarget}
             callbackTarget={callbackTarget}
             callbackSequence={callbackSequence}
             onCallbackComplete={() => setCompletedCount((value) => value + 1)}

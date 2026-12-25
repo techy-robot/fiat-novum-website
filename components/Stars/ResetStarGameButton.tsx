@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { starGame } from "@/lib/starGame";
+import { things } from "@/lib/things/gamecore";
 import UiButton, { UiButtonProps } from "@/components/UI/UiButton";
 
 export interface ResetStarGameButtonProps extends UiButtonProps {
@@ -27,7 +27,7 @@ export default function ResetStarGameButton({
         return;
       }
 
-      starGame.reset();
+      things.reset();
     },
     [onClick]
   );

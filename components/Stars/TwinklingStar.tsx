@@ -3,7 +3,11 @@
 import React from "react";
 import { motion, useAnimation } from "framer-motion";
 import { IconStarFilled } from "@tabler/icons-react";
-import { DEFAULTS, getLocalCursorPosition, hashString, starGame, type Position, distanceBetween } from "@/lib/starGame";
+import { things } from "@/lib/things/gamecore";
+import { DEFAULTS, distanceBetween, getLocalCursorPosition, type Position } from "@/lib/things/geometry";
+import { CONSTELLATION_SEED_GROUP } from "@/lib/things/items/constellation";
+import { ensureThingsRegistered } from "@/lib/things/registry";
+import { hashString } from "@/lib/things/storage";
 import { useGlobalCursor } from "@/hooks/useGlobalCursor";
 import { useGameState } from "@/hooks/useGameState";
 import styles from "./star-game.module.css";
@@ -33,6 +37,8 @@ export interface TwinklingStarProps extends Omit<React.HTMLAttributes<HTMLSpanEl
   interactionMode?: "seed" | "gameState" | "callback" | "fixed";
   /** Override for the radius where the star starts moving. */
   activationRadius?: number;
+  /** Optional hover target in viewport coordinates; callback stars zoom close to it and spring back when cleared. */
+  hoverTarget?: Position | null;
   /** Cursor or click target, provided in viewport coordinates. */
   callbackTarget?: Position | null;
   /** Bump the callback trigger so the star can react to repeated clicks at the same point. */
@@ -45,6 +51,8 @@ export interface TwinklingStarProps extends Omit<React.HTMLAttributes<HTMLSpanEl
   twinkleDelay?: number;
   /** Optional icon color override; defaults to inheriting the current text color. */
   color?: string;
+  /** Internal flag used by StarLink to keep callback stars dormant until activated. */
+  isActive?: boolean;
 }
 
 type TwinklingStarMotionState = {
@@ -66,6 +74,8 @@ type TwinklingStarShellProps = TwinklingStarProps & {
   isCollected?: boolean;
   isGone?: boolean;
   isReady?: boolean;
+  isCollectable?: boolean;
+  isDormant?: boolean;
 };
 
 function joinClasses(...classes: Array<string | false | null | undefined>) {
@@ -109,7 +119,10 @@ function useResolvedStarPosition(
 
       const parentRect = offsetParent.getBoundingClientRect();
       const starRect = starElement.getBoundingClientRect();
-      const resolvedPosition = { x: starRect.left - parentRect.left, y: starRect.top - parentRect.top };
+      const resolvedPosition = {
+        x: starRect.left - parentRect.left + starRect.width / 2,
+        y: starRect.top - parentRect.top + starRect.height / 2,
+      };
 
       setPosition(resolvedPosition);
 
@@ -175,8 +188,9 @@ function useTwinklingStarCollection(collectionId?: string): TwinklingStarCollect
   useIsomorphicLayoutEffect(() => {
     if (!collectionId) return;
 
-    starGame.hydrate();
-    const persisted = starGame.isCollected(collectionId);
+    ensureThingsRegistered();
+    things.hydrate();
+    const persisted = things.isCollected(collectionId);
     setIsCollected(persisted);
     setIsGone(persisted);
     setIsReady(true);
@@ -196,15 +210,38 @@ function TwinklingStarGlyph({
   size = DEFAULTS.size,
   twinkleDuration = DEFAULTS.twinkleDuration,
   twinkleDelay = DEFAULTS.twinkleDelay,
+  shimmerDuration = 3,
+  shimmerDelay = 0,
   color = "currentColor",
   isCollected,
-}: Pick<TwinklingStarShellProps, "size" | "twinkleDuration" | "twinkleDelay" | "color" | "isCollected">) {
+  isCollectable = false,
+  isDormant = false,
+}: Pick<TwinklingStarShellProps, "size" | "twinkleDuration" | "twinkleDelay" | "color" | "isCollected" | "isCollectable" | "isDormant"> & {
+  shimmerDuration?: number;
+  shimmerDelay?: number;
+}) {
+  const icon = <IconStarFilled className={styles.twinklingStarIcon} size={size} color={color} aria-hidden="true" />;
+  const shouldShimmer = isCollectable && !isCollected && !isDormant;
+
   return (
     <span
-      className={joinClasses(styles.twinklingStarPulse, isCollected && styles.twinklingStarPulseCollected)}
-      style={{ animationDuration: `${twinkleDuration}s`, animationDelay: `${twinkleDelay}s` }}
+      className={joinClasses(
+        styles.twinklingStarPulse,
+        isDormant && !isCollected && styles.twinklingStarPulseDormant,
+        isCollected && styles.twinklingStarPulseCollected
+      )}
+      style={isDormant && !isCollected ? undefined : { animationDuration: `${twinkleDuration}s`, animationDelay: `${twinkleDelay}s` }}
     >
-      <IconStarFilled className={styles.twinklingStarIcon} size={size} color={color} aria-hidden="true" />
+      {shouldShimmer ? (
+        <span
+          className={styles.twinklingStarShimmer}
+          style={{ animationDuration: `${shimmerDuration}s`, animationDelay: `${shimmerDelay}s` }}
+        >
+          {icon}
+        </span>
+      ) : (
+        icon
+      )}
     </span>
   );
 }
@@ -225,19 +262,23 @@ function TwinklingStarShell({
   starRef,
   isCollected,
   isGone,
+  isCollectable = false,
+  isDormant = false,
   // Custom props destructured to prevent them from leaking into ...rest
   interactionMode,
   activationRadius,
   callbackTarget,
   callbackSequence,
+  hoverTarget,
   onCallbackComplete,
+  isActive,
   ...rest
 }: TwinklingStarShellProps) {
 /* eslint-enable @typescript-eslint/no-unused-vars */
-  if (isGone) return null;
-
   const starId = useStableStarId(collectionId, x, y);
   const motionSeed = React.useMemo(() => hashString(starId), [starId]);
+
+  if (isGone) return null;
 
   // Desynchronize star animations deterministically using the star's unique ID:
   //
@@ -261,6 +302,11 @@ function TwinklingStarShell({
   const phaseFraction = (motionSeed % 97) / 97;
   const resolvedDelay = Number(((twinkleDelay ?? 0) - phaseFraction * resolvedDuration).toFixed(2));
 
+  // Independent deterministic shimmer cadence (2s–3s) so collectable stars shimmer out of phase.
+  const shimmerDuration = Number((2 + ((motionSeed >>> 7) % 15) / 10).toFixed(2));
+  const shimmerPhase = ((motionSeed >>> 11) % 89) / 89;
+  const shimmerDelay = Number((-shimmerPhase * shimmerDuration).toFixed(2));
+
   const inlineStyle = getStarShellStyle(x, y, size, style);
   const collectionVisibility = starId && !isReady ? "hidden" : "visible";
   const animationProps = controls ? { animate: controls } : {};
@@ -276,7 +322,17 @@ function TwinklingStarShell({
       {...(rest as React.ComponentPropsWithoutRef<typeof motion.span>)}
     >
       <span className={styles.twinklingStarGlyph} style={getStarGlyphStyle(size)}>
-        <TwinklingStarGlyph size={size} twinkleDuration={resolvedDuration} twinkleDelay={resolvedDelay} color={color} isCollected={isCollected} />
+        <TwinklingStarGlyph
+          size={size}
+          twinkleDuration={resolvedDuration}
+          twinkleDelay={resolvedDelay}
+          shimmerDuration={shimmerDuration}
+          shimmerDelay={shimmerDelay}
+          color={color}
+          isCollected={isCollected}
+          isCollectable={isCollectable}
+          isDormant={isDormant}
+        />
       </span>
     </motion.span>
   );
@@ -286,14 +342,48 @@ function CallbackTwinklingStar({
   x,
   y,
   collectionId,
+  hoverTarget,
   callbackTarget,
   callbackSequence,
   onCallbackComplete,
+  isActive = true,
   ...rest
 }: TwinklingStarProps) {
   const { controls, starRef, basePositionRef } = useTwinklingStarMotion();
   const starId = useStableStarId(collectionId, x, y);
   const { isCollected, isGone, isReady, setIsCollected } = useTwinklingStarCollection(starId);
+  const hasHoveredRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!isReady || isCollected || isGone || callbackTarget) return;
+
+    if (!isActive || !hoverTarget) {
+      if (hasHoveredRef.current) {
+        hasHoveredRef.current = false;
+        void controls.start(
+          { x: 0, y: 0, scale: 1 },
+          { type: "spring", stiffness: 220, damping: 18 }
+        );
+      }
+      return;
+    }
+
+    hasHoveredRef.current = true;
+    const target = getLocalCursorPosition(hoverTarget, starRef.current);
+    const basePosition = basePositionRef.current ?? { x: 0, y: 0 };
+    const dx = target.x - basePosition.x;
+    const dy = target.y - basePosition.y;
+    const dist = Math.hypot(dx, dy);
+
+    // Stop just short of the cursor so stars cluster closely around it instead of stacking.
+    const hoverGap = 14;
+    const pullRatio = dist > hoverGap ? (dist - hoverGap) / dist : 0;
+
+    void controls.start(
+      { x: dx * pullRatio, y: dy * pullRatio, scale: 1.08 },
+      { type: "spring", stiffness: 320, damping: 20, mass: 0.65 }
+    );
+  }, [basePositionRef, callbackTarget, controls, hoverTarget, isActive, isCollected, isGone, isReady, starRef]);
 
   React.useEffect(() => {
     if (!isReady || !callbackTarget || isCollected || isGone) return;
@@ -302,7 +392,7 @@ function CallbackTwinklingStar({
     setIsCollected(true);
 
     if (starId) {
-      starGame.markCollected(starId);
+      things.markCollected(starId);
     }
 
     const basePosition = basePositionRef.current ?? { x: 0, y: 0 };
@@ -315,7 +405,21 @@ function CallbackTwinklingStar({
     });
   }, [basePositionRef, callbackSequence, callbackTarget, starId, controls, isCollected, isGone, isReady, onCallbackComplete, setIsCollected, starRef]);
 
-  return <TwinklingStarShell x={x} y={y} {...rest} collectionId={starId} isReady={isReady} controls={controls} starRef={starRef} isCollected={isCollected} isGone={isGone} />;
+  return (
+    <TwinklingStarShell
+      x={x}
+      y={y}
+      {...rest}
+      collectionId={starId}
+      isReady={isReady}
+      controls={controls}
+      starRef={starRef}
+      isCollected={isCollected}
+      isGone={isGone}
+      isCollectable={isActive}
+      isDormant={!isActive}
+    />
+  );
 }
 
 function ProximityTwinklingStar({
@@ -326,17 +430,24 @@ function ProximityTwinklingStar({
   activationRadius = DEFAULTS.activationRadius,
   ...rest
 }: TwinklingStarProps) {
-  const viewportCursor = useGlobalCursor();
   const global = useGameState();
   const { controls, starRef, position, basePositionRef } = useTwinklingStarMotion();
   const starId = useStableStarId(collectionId, x, y);
   const { isCollected, isGone, isReady, setIsCollected } = useTwinklingStarCollection(starId);
+  const isDormant = interactionMode === "gameState" && !global.active;
+  const canChase =
+    isReady &&
+    !isGone &&
+    !isCollected &&
+    (interactionMode === "seed" || (interactionMode === "gameState" && global.active));
+  const viewportCursor = useGlobalCursor(canChase);
   const motionVariation = hashString(starId);
   const driftScale = 0.82 + ((motionVariation % 24) / 100);
   const radiusOffset = (motionVariation % 7) - 3;
   const positionRef = React.useRef<Position>(position);
   const isCommittedRef = React.useRef(false);
   const committedTargetRef = React.useRef<Position | null>(null);
+  const lastHandledDownSeqRef = React.useRef(viewportCursor.downSequence ?? 0);
 
   React.useEffect(() => {
     isCommittedRef.current = false;
@@ -346,9 +457,10 @@ function ProximityTwinklingStar({
   React.useEffect(() => {
     if (!isReady || interactionMode !== "seed" || !starId) return;
 
-    starGame.registerSeedStar(starId);
+    ensureThingsRegistered();
+    things.registerGroupItem(CONSTELLATION_SEED_GROUP, starId);
     return () => {
-      starGame.unregisterSeedStar(starId);
+      things.unregisterGroupItem(CONSTELLATION_SEED_GROUP, starId);
     };
   }, [starId, interactionMode, isReady]);
 
@@ -365,12 +477,51 @@ function ProximityTwinklingStar({
     const cursor = getLocalCursorPosition(viewportCursor, starRef.current);
     const movementRadius = activationRadius + radiusOffset;
     const collectionRadius = movementRadius * 0.34;
+    const basePosition = basePositionRef.current ?? positionRef.current;
     const currentPosition = positionRef.current;
     const cursorPosition = { x: cursor.x, y: cursor.y };
+    const distanceToBase = distanceBetween(basePosition, cursorPosition);
     const distanceToCursor = distanceBetween(currentPosition, cursorPosition);
+    const isTouch = viewportCursor.pointerType === "touch";
+    const currentDownSeq = viewportCursor.downSequence ?? 0;
+    const isNewPress = currentDownSeq !== lastHandledDownSeqRef.current && currentDownSeq > 0;
+
+    const collectAt = (targetPoint?: Position) => {
+      setIsCollected(true);
+      isCommittedRef.current = false;
+      committedTargetRef.current = null;
+      if (starId) {
+        if (interactionMode === "seed") {
+          things.markCollected(starId, CONSTELLATION_SEED_GROUP);
+        } else {
+          things.markCollected(starId);
+        }
+      }
+
+      if (targetPoint) {
+        controls.start(
+          { x: targetPoint.x - basePosition.x, y: targetPoint.y - basePosition.y, scale: 0, opacity: 0 },
+          { duration: 0.22, ease: "easeOut" }
+        );
+      } else {
+        controls.start({ scale: 0, opacity: 0 }, { duration: 0.22 });
+      }
+    };
+
+    // Any direct click or tap (touch, mouse, or pen) within the star's radius collects it immediately.
+    if (isNewPress) {
+      lastHandledDownSeqRef.current = currentDownSeq;
+      if (viewportCursor.inside && (distanceToBase <= movementRadius || distanceToCursor <= movementRadius)) {
+        collectAt(cursorPosition);
+        return;
+      }
+    }
+
+    // Ignore synthesized/drag touch moves without a new tap inside the radius.
+    if (isTouch) return;
 
     if (!isCommittedRef.current) {
-      if (!viewportCursor.inside || distanceToCursor > movementRadius) return;
+      if (!viewportCursor.inside || distanceToBase > movementRadius) return;
 
       isCommittedRef.current = true;
     }
@@ -380,21 +531,11 @@ function ProximityTwinklingStar({
     const distanceToTarget = distanceBetween(currentPosition, target);
 
     if (distanceToTarget <= collectionRadius) {
-      setIsCollected(true);
-      if (starId) {
-        if (interactionMode === "seed") {
-          starGame.markSeedCollected(starId);
-        } else {
-          starGame.markCollected(starId);
-        }
-      }
-
-      controls.start({ scale: 0, opacity: 0 }, { duration: 0.22 });
+      collectAt();
       return;
     }
 
     positionRef.current = target;
-    const basePosition = basePositionRef.current ?? { x: 0, y: 0 };
 
     const intensity = 1 - Math.min(distanceToTarget / movementRadius, 1);
     const easedIntensity = intensity * intensity;
@@ -423,12 +564,28 @@ function ProximityTwinklingStar({
     basePositionRef,
     starRef,
     viewportCursor,
+    viewportCursor.downSequence,
     viewportCursor.inside,
+    viewportCursor.pointerType,
     viewportCursor.x,
     viewportCursor.y,
   ]);
 
-  return <TwinklingStarShell x={x} y={y} {...rest} collectionId={starId} isReady={isReady} controls={controls} starRef={starRef} isCollected={isCollected} isGone={isGone} />;
+  return (
+    <TwinklingStarShell
+      x={x}
+      y={y}
+      {...rest}
+      collectionId={starId}
+      isReady={isReady}
+      controls={controls}
+      starRef={starRef}
+      isCollected={isCollected}
+      isGone={isGone}
+      isCollectable={canChase}
+      isDormant={isDormant}
+    />
+  );
 }
 
 export default function TwinklingStar(props: TwinklingStarProps) {
@@ -445,7 +602,7 @@ export default function TwinklingStar(props: TwinklingStarProps) {
     case "seed":
       return <ProximityTwinklingStar key={resetRevision} {...resolvedProps} />;
     case "fixed":
-      return <TwinklingStarShell key={resetRevision} {...resolvedProps} isCollected={false} />;
+      return <TwinklingStarShell key={resetRevision} {...resolvedProps} isCollected={false} isCollectable={false} isDormant={false} />;
     case "gameState":
     default:
       return <ProximityTwinklingStar key={resetRevision} {...resolvedProps} />;

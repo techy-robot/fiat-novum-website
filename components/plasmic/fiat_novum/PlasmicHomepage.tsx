@@ -121,6 +121,7 @@ export type PlasmicHomepage__OverridesType = {
   type2?: Flex__<"div">;
   type3?: Flex__<"div">;
   type4?: Flex__<"div">;
+  text?: Flex__<"div">;
   columns?: Flex__<"div">;
   moreProjects?: Flex__<"a"> & Partial<LinkProps>;
 };
@@ -212,24 +213,6 @@ function PlasmicHomepage__RenderFunc(props: {
               data-plasmic-name={"starGlowSurface"}
               data-plasmic-override={overrides.starGlowSurface}
               className={classNames("__wab_instance", sty.starGlowSurface)}
-              completionMessage={
-                <section className={classNames("all", sty.section__x8OOk)}>
-                  <div
-                    className={classNames("all", "__wab_text", sty.text__sQugD)}
-                  >
-                    {"Collect all the stars!"}
-                  </div>
-                  <ResetStarGameButton
-                    data-plasmic-name={"resetStarGameButton"}
-                    data-plasmic-override={overrides.resetStarGameButton}
-                    className={classNames(
-                      "__wab_instance",
-                      sty.resetStarGameButton
-                    )}
-                    text={"Reset Game"}
-                  />
-                </section>
-              }
             >
               <h1
                 className={classNames(
@@ -437,7 +420,9 @@ function PlasmicHomepage__RenderFunc(props: {
                   {"Impossible"}
                 </div>
                 <div
-                  className={classNames("all", "__wab_text", sty.text__ttbXz)}
+                  data-plasmic-name={"text"}
+                  data-plasmic-override={overrides.text}
+                  className={classNames("all", "__wab_text", sty.text)}
                 >
                   <React.Fragment>
                     <span
@@ -447,7 +432,7 @@ function PlasmicHomepage__RenderFunc(props: {
                       style={{ fontStyle: "italic" }}
                     >
                       {
-                        '"Any sufficiently advanced technology is indistinguishable from magic"'
+                        '"Any sufficiently advanced technology is indistinguishable from magic" -  Arthur C. Clarke'
                       }
                     </span>
                   </React.Fragment>
@@ -664,17 +649,19 @@ const PlasmicDescendants = {
     "type2",
     "type3",
     "type4",
+    "text",
     "columns",
     "moreProjects"
   ],
   pageSupportCustomHeader: ["pageSupportCustomHeader"],
   starGlowSurface: ["starGlowSurface", "starOfBethlehem"],
   starOfBethlehem: ["starOfBethlehem"],
-  reveal: ["reveal", "type", "type2", "type3", "type4"],
+  reveal: ["reveal", "type", "type2", "type3", "type4", "text"],
   type: ["type"],
   type2: ["type2"],
   type3: ["type3"],
   type4: ["type4"],
+  text: ["text"],
   columns: ["columns"],
   moreProjects: ["moreProjects"]
 } as const;
@@ -691,6 +678,7 @@ type NodeDefaultElementType = {
   type2: "div";
   type3: "div";
   type4: "div";
+  text: "div";
   columns: "div";
   moreProjects: "a";
 };
@@ -765,6 +753,7 @@ export const PlasmicHomepage = Object.assign(
     type2: makeNodeComponent("type2"),
     type3: makeNodeComponent("type3"),
     type4: makeNodeComponent("type4"),
+    text: makeNodeComponent("text"),
     columns: makeNodeComponent("columns"),
     moreProjects: makeNodeComponent("moreProjects"),
 
